@@ -1,5 +1,7 @@
 # SentinelOps Spec Research: AWS Security Baseline, Costs, Playbooks, Attack Simulation, Detection-as-Code (Dec 2026)
 
+> Research run on 2026-12-04 with an AI research tool. Inline source links were not carried over.
+
 Build SentinelOps as a four-account AWS Organization (management, Security Tooling, Log Archive, sandbox) using pure Terraform rather than Control Tower. Delegate GuardDuty, Security Hub CSPM, Config, the organization trail and root access management to Security Tooling. Limit it to one Region. At that size an idle sandbox should cost roughly $5–20 a month, so set a $30 cap. The rest of this report covers what actually drives that cost, which playbooks to build first and what makes them risky, how to test detections safely, and how to structure the rules repo.
 
 ## TL;DR
