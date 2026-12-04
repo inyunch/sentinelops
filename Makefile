@@ -1,0 +1,38 @@
+# Each check runs only when the files it needs exist, so the repo works from day one.
+SHELL := /bin/bash
+TF_DIR := infra
+PLAN_DIR := infra/envs/sandbox
+
+.PHONY: up down verify-fast verify verify-weekly test lint
+
+up:
+	@echo "TODO: start the local stack (k3d / docker compose)"
+
+down:
+	@echo "TODO: stop the local stack"
+
+lint:
+	@if find $(TF_DIR) -name '*.tf' 2>/dev/null | grep -q .; then \
+	  terraform fmt -check -recursive $(TF_DIR) && tflint --chdir=$(TF_DIR) --recursive; \
+	else echo "lint: no Terraform yet, skipped"; fi
+	@if find src tests -name '*.py' 2>/dev/null | grep -q .; then ruff check src tests; \
+	else echo "lint: no Python yet, skipped"; fi
+
+test:
+	@if find tests -name 'test_*.py' 2>/dev/null | grep -q .; then pytest -q; \
+	else echo "test: no tests yet, skipped"; fi
+
+verify-fast: lint test
+	@if find $(TF_DIR) -name '*.tf' 2>/dev/null | grep -q .; then \
+	  checkov -d $(TF_DIR) --quiet --compact; \
+	else echo "checkov: no Terraform yet, skipped"; fi
+	@if command -v gitleaks >/dev/null; then gitleaks detect --no-banner; \
+	else echo "gitleaks: not installed, skipped"; fi
+
+verify: verify-fast
+	@if [ -f $(PLAN_DIR)/tfplan ]; then \
+	  terraform -chdir=$(PLAN_DIR) show -json tfplan > tfplan.json && conftest test tfplan.json -p policy/; \
+	else echo "policy: no tfplan yet, skipped"; fi
+
+verify-weekly:
+	-mutmut run

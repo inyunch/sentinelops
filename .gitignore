@@ -1,0 +1,21 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+tfplan
+tfplan.json
+crash.log
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+secrets/
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+# Data
+data/raw/
+*.pkl
