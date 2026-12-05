@@ -11,7 +11,7 @@ Last updated: 2026-12-05 (branch poc, aligned with the PR/FAQ, Codex review fixe
 - poc aligned with the PR/FAQ decision table; Codex P1s fixed with TDD; P2s in issues #2 and #3.
 
 ## Next (ordered, smallest first)
-1. Terraform for the budget alert and detection rules (fmt/validate/plan only).
+1. `terraform plan` for infra/envs/sandbox: needs sandbox credentials and a state bucket (`terraform init -backend-config="bucket=..."`). Not run yet.
 2. Install the AWS Emulator and run the 39 TestEventPattern checks (docs/run-with-aws-emulator.md).
 3. Well-Architected review once Terraform exists.
 
@@ -21,7 +21,7 @@ Last updated: 2026-12-05 (branch poc, aligned with the PR/FAQ, Codex review fixe
 
 ## Verified facts (with evidence)
 - `make verify-fast`: 62 passed, 39 skipped, exit 0 (docs/evidence/verify-fast-2026-12-05.txt)
-- Sandbox infra: not deployed; budget alert: missing
+- Terraform (alerts topic + CMK, $30 budget, 10 EventBridge rules): fmt, validate, tflint, checkov pass (25 passed, 3 skipped per ADR-0007). Not planned, not deployed.
 
 ## Log (newest last, max 10)
 - 2026-12-04 | main | repo created with starter files | initial commit
@@ -29,3 +29,4 @@ Last updated: 2026-12-05 (branch poc, aligned with the PR/FAQ, Codex review fixe
 - 2026-12-05 | poc | POC: docs 01-05, code, tests, results | PR #1 opened
 - 2026-12-05 | poc | merged prfaq-local; PR/FAQ kept, STATUS rewritten | e85f825
 - 2026-12-05 | poc | aligned with decision table; Codex P1s fixed | 5323b5f, c81cdb1
+- 2026-12-05 | poc | Terraform: budget alert + detection rules (fmt/validate only, no plan: no credentials) | local commit

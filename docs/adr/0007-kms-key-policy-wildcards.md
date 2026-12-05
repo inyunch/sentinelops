@@ -1,0 +1,6 @@
+# ADR-0007: Wildcards in the alert topic's KMS key policy
+Status: accepted (2026-12-05)
+- **Context:** AGENTS.md forbids `*` actions or resources without an ADR. The alert topic's CMK (`infra/modules/alerts`) needs a key policy. In a key policy, `Resource: "*"` refers only to the key the policy is attached to; no other value is valid. checkov evaluates the policy document as an IAM identity policy and fails CKV_AWS_109, CKV_AWS_111 and CKV_AWS_356.
+- **Decision:** Keep `kms:*` for the account root principal (AWS's default key policy, which lets IAM policies in this account delegate key use) and `Resource: "*"` in both statements. The service statement allows only `kms:GenerateDataKey*` and `kms:Decrypt`, for `events.amazonaws.com` and `budgets.amazonaws.com`, conditioned on `aws:SourceAccount`. The three checks are skipped on this one data block, with the reason inline.
+- **Alternatives:** An AWS-managed SNS key (`alias/aws/sns`): EventBridge and Budgets cannot use it, and it breaks the "customer-managed keys" rule. Listing key-admin actions instead of `kms:*`: still fails CKV_AWS_356, and risks locking out key administration.
+- **Consequences:** The skip applies only to `data.aws_iam_policy_document.key`; any other policy with `*` still fails CI.
