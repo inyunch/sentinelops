@@ -1,0 +1,22 @@
+{
+  "source": [
+    "aws.iam"
+  ],
+  "detail-type": [
+    "AWS API Call via CloudTrail"
+  ],
+  "detail": {
+    "eventName": [
+      "UpdateAssumeRolePolicy"
+    ],
+    "userIdentity": {
+      "arn": [
+        {
+          "anything-but": {
+            "prefix": "arn:aws:sts::111122223333:assumed-role/terraform-ci"
+          }
+        }
+      ]
+    }
+  }
+}

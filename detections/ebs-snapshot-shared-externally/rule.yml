@@ -1,0 +1,9 @@
+id: ebs-snapshot-shared-externally
+title: EBS snapshot shared with another account
+severity: high
+mitre:
+- T1537
+stratus:
+- aws.exfiltration.ec2-share-ebs-snapshot
+response: contain-then-approve
+status: poc

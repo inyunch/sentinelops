@@ -3,7 +3,11 @@ SHELL := /bin/bash
 TF_DIR := infra
 PLAN_DIR := infra/envs/sandbox
 
-.PHONY: up down verify-fast verify verify-weekly test lint
+.PHONY: setup up down verify-fast verify verify-weekly test lint
+
+setup:  ## local venv with test dependencies (no cloud account needed)
+	python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
+	@echo 'run: . .venv/bin/activate && make verify-fast'
 
 up:
 	@echo "TODO: start the local stack (k3d / docker compose)"

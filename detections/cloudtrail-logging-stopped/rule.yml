@@ -1,0 +1,10 @@
+id: cloudtrail-logging-stopped
+title: CloudTrail logging stopped or trail deleted
+severity: high
+mitre:
+- T1562.008
+stratus:
+- aws.defense-evasion.cloudtrail-stop
+- aws.defense-evasion.cloudtrail-delete
+response: alert-only
+status: poc

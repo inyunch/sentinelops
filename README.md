@@ -14,10 +14,12 @@ Mean time to detect and to remediate, share of findings auto-remediated, and det
 TBD — see `docs/04-architecture.md` once written.
 
 ## How to run
-TBD — `make up` / `make down` once the local stack exists.
+POC (no cloud account): `make setup && . .venv/bin/activate && make verify-fast`.
+Playbook and rule tests run on moto. To also check every rule with TestEventPattern, use the AWS Emulator: docs/run-with-aws-emulator.md.
+Results so far: `docs/06-results.md`. Cloud stack: phase 2.
 
 ## Cost
-TBD — see `docs/03-cost-model.md`.
+POC: $0. Phase 2 estimates (not measured): `docs/03-cost-model.md`.
 
 ## Results
 TBD (not measured).

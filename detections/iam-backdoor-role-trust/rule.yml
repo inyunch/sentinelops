@@ -1,0 +1,9 @@
+id: iam-backdoor-role-trust
+title: Role trust policy updated (possible backdoor role)
+severity: medium
+mitre:
+- T1098
+stratus:
+- aws.persistence.iam-backdoor-role
+response: alert-only
+status: poc

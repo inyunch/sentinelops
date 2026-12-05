@@ -1,0 +1,93 @@
+"""Playbook: re-enable S3 Block Public Access on a bucket.
+
+Safety properties (from docs/02-requirements.md):
+- DRY_RUN (default true): record the planned change, change nothing.
+- Allowlist: buckets tagged sentinelops:approved-public=true are skipped, with evidence.
+- Evidence first: the before-state is written to the evidence bucket before any change.
+- Evidence is encrypted with the CMK in EVIDENCE_KMS_KEY_ID when set (always set in Terraform).
+- Idempotent: one evidence object per (bucket, event id); a repeat event is a no-op.
+"""
+from __future__ import annotations
+
+import json
+import os
+from datetime import UTC, datetime
+
+import boto3
+from botocore.exceptions import ClientError
+
+ALLOW_TAG = ("sentinelops:approved-public", "true")
+FULL_BLOCK = {
+    "BlockPublicAcls": True,
+    "IgnorePublicAcls": True,
+    "BlockPublicPolicy": True,
+    "RestrictPublicBuckets": True,
+}
+
+
+def _bucket_from_event(event: dict) -> str:
+    detail = event.get("detail", {})
+    rp = detail.get("requestParameters") or {}
+    name = rp.get("bucketName")
+    if not name:
+        raise ValueError("event has no detail.requestParameters.bucketName")
+    return name
+
+
+def _current_block(s3, bucket: str) -> dict | None:
+    try:
+        return s3.get_public_access_block(Bucket=bucket)["PublicAccessBlockConfiguration"]
+    except ClientError as e:
+        if e.response["Error"]["Code"] == "NoSuchPublicAccessBlockConfiguration":
+            return None
+        raise
+
+
+def _tags(s3, bucket: str) -> dict:
+    try:
+        return {t["Key"]: t["Value"] for t in s3.get_bucket_tagging(Bucket=bucket)["TagSet"]}
+    except ClientError as e:
+        if e.response["Error"]["Code"] == "NoSuchTagSet":
+            return {}
+        raise
+
+
+def handler(event: dict, context=None, s3=None) -> dict:
+    s3 = s3 or boto3.client("s3")
+    evidence_bucket = os.environ["EVIDENCE_BUCKET"]
+    dry_run = os.environ.get("DRY_RUN", "true").lower() != "false"
+    bucket = _bucket_from_event(event)
+    key = f"evidence/s3-public-access/{bucket}/{event.get('id', 'no-id')}.json"
+
+    try:
+        s3.head_object(Bucket=evidence_bucket, Key=key)
+        return {"bucket": bucket, "action": "already-handled", "evidence": key}
+    except ClientError as e:
+        if e.response["Error"]["Code"] not in ("404", "NoSuchKey", "NotFound"):
+            raise
+
+    before = _current_block(s3, bucket)
+    tags = _tags(s3, bucket)
+    if tags.get(ALLOW_TAG[0]) == ALLOW_TAG[1]:
+        action = "skipped-allowlisted"
+    elif before == FULL_BLOCK:
+        action = "no-change-needed"
+    else:
+        action = "planned" if dry_run else "remediated"
+
+    record = {
+        "playbook": "s3-public-access",
+        "event_id": event.get("id"),
+        "bucket": bucket,
+        "before": before,
+        "tags": tags,
+        "dry_run": dry_run,
+        "action": action,
+        "at": datetime.now(UTC).isoformat(),
+    }
+    kms_key = os.environ.get("EVIDENCE_KMS_KEY_ID")
+    sse = {"ServerSideEncryption": "aws:kms", "SSEKMSKeyId": kms_key} if kms_key else {}
+    s3.put_object(Bucket=evidence_bucket, Key=key, Body=json.dumps(record, sort_keys=True).encode(), **sse)
+    if action == "remediated":
+        s3.put_public_access_block(Bucket=bucket, PublicAccessBlockConfiguration=FULL_BLOCK)
+    return {"bucket": bucket, "action": action, "evidence": key}
