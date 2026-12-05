@@ -5,5 +5,7 @@ mitre:
 - T1537
 stratus:
 - aws.exfiltration.ec2-share-ebs-snapshot
-response: contain-then-approve
+response: alert-only
 status: poc
+nist_csf:
+- DE.CM-09

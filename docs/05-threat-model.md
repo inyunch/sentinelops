@@ -10,12 +10,17 @@ Workload data in S3; IAM credentials; CloudTrail logs; evidence objects; the pla
 | Threat | Control | CSF function |
 |---|---|---|
 | Bucket made public | Rule `s3-block-public-access-removed` + S3 playbook | Detect DE.CM, Respond RS.MI |
-| Logging turned off to hide activity | Rule `cloudtrail-logging-stopped`; SCP denies StopLogging (phase 2) | Protect PR.PS, Detect DE.CM |
+| Logging turned off to hide activity | Rule `cloudtrail-logging-stopped`, which also matches the SCP-denied attempt; SCP denies StopLogging (phase 2) | Protect PR.PS, Detect DE.CM |
 | Leaked access key | Rule `iam-key-quarantine-attached`; key playbook contains, then asks | Detect DE.AE, Respond RS.MI |
-| Snapshot exfiltration | Rule `ebs-snapshot-shared-externally` | Detect DE.CM |
+| Snapshot exfiltration | Rule `ebs-snapshot-shared-externally` (alert only) | Detect DE.CM |
+| Bucket policy backdoor (cross-account) | Rule `s3-bucket-policy-changed` (Block Public Access does not cover a single external account) | Detect DE.CM |
+| Admin user created for persistence | Rule `iam-admin-policy-attached` | Detect DE.CM |
+| Windows password data harvested | Rule `ec2-password-data-requested` | Detect DE.CM |
+| Stolen instance credentials | Rule `ec2-instance-credentials-exfiltrated` (GuardDuty) + EC2 isolation, contain then approve | Detect DE.AE, Respond RS.MI |
+| Discovery from an instance | Not detected in v1 (needs a threshold rule); documented gap in `detections/coverage.yml` | Detect (gap) |
 | Backdoor role trust | Rule `iam-backdoor-role-trust` (excludes the Terraform CI role) | Detect DE.CM |
-| Playbook breaks a legit public site | Allowlist tag, DRY_RUN default | Govern GV.RM |
-| Attacker deletes evidence | Evidence in Log Archive, CMK, Object Lock (phase 2) | Recover RC.RP, Protect PR.DS |
+| Playbook breaks a legit public site | Allowlist needs tag `sentinelops:allow-public=true` AND the Terraform list; DRY_RUN default | Govern GV.RM |
+| Attacker deletes evidence | Evidence in Log Archive, CMK, Object Lock in governance mode with short retention (phase 2) | Recover RC.RP, Protect PR.DS |
 | Over-privileged playbook role | Least-privilege role per playbook; IAM Access Analyzer (phase 2; cannot be tested on the emulator) | Protect PR.AA |
 | Malicious rule change lets attacks through | PR review, fixtures required, CI gate | Govern GV.SC, Identify ID.IM |
 | Leaked CI credentials | OIDC scoped to repo and ref; no long-lived keys | Protect PR.AA |

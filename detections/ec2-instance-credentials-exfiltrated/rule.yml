@@ -1,0 +1,12 @@
+id: ec2-instance-credentials-exfiltrated
+title: EC2 instance credentials used from outside the instance (GuardDuty)
+severity: high
+mitre:
+- T1552.005
+stratus:
+- aws.credential-access.ec2-steal-instance-credentials
+response: 'contain-then-approve: playbooks/ec2_isolation (phase 2)'
+nist_csf:
+- DE.AE-02
+- RS.MI-01
+status: poc

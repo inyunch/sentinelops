@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-REQUIRED = {"id", "title", "severity", "mitre", "stratus", "response", "status"}
+REQUIRED = {"id", "title", "severity", "mitre", "stratus", "response", "status", "nist_csf"}
 ROOT = Path(__file__).resolve().parents[2] / "detections"
 
 

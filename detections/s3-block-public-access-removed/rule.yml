@@ -6,3 +6,6 @@ mitre:
 stratus: []
 response: 'auto-remediate: playbooks/s3_public_access'
 status: poc
+nist_csf:
+- DE.CM-09
+- RS.MI-01

@@ -11,10 +11,10 @@ Misconfigurations and leaked credentials are common breach entry points, and sma
 Mean time to detect and to remediate, share of findings auto-remediated, and detection coverage of simulated attacks.
 
 ## Architecture
-TBD — see `docs/04-architecture.md` once written.
+Four AWS accounts (management, Security Tooling, Log Archive, sandbox) in one Region, built with plain Terraform. GuardDuty, Security Hub CSPM and Config feed EventBridge, which runs response playbooks: S3 public access is fixed automatically; leaked keys and compromised instances are contained, then wait for approval. Details: `docs/04-architecture.md`, decisions: `docs/01-prfaq.md` and `docs/adr/`.
 
 ## How to run
-POC (no cloud account): `make setup && . .venv/bin/activate && make verify-fast`.
+POC (no cloud account): `make setup && . .venv/bin/activate && make verify-fast` (on Windows Git Bash: `. .venv/Scripts/activate`).
 Playbook and rule tests run on moto. To also check every rule with TestEventPattern, use the AWS Emulator: docs/run-with-aws-emulator.md.
 Results so far: `docs/06-results.md`. Cloud stack: phase 2.
 

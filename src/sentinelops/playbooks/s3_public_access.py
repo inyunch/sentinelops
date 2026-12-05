@@ -2,7 +2,9 @@
 
 Safety properties (from docs/02-requirements.md):
 - DRY_RUN (default true): record the planned change, change nothing.
-- Allowlist: buckets tagged sentinelops:approved-public=true are skipped, with evidence.
+- Allowlist (decision 8, docs/01-prfaq.md): a bucket is skipped, with evidence, only if it is
+  tagged sentinelops:allow-public=true AND named in ALLOWLISTED_BUCKETS (comma-separated, set by
+  Terraform). Neither alone is enough, so nobody can exempt a bucket with a tag.
 - Evidence first: the before-state is written to the evidence bucket before any change.
 - Evidence is encrypted with the CMK in EVIDENCE_KMS_KEY_ID when set (always set in Terraform).
 - Idempotent: one evidence object per (bucket, event id); a repeat event is a no-op.
@@ -16,7 +18,7 @@ from datetime import UTC, datetime
 import boto3
 from botocore.exceptions import ClientError
 
-ALLOW_TAG = ("sentinelops:approved-public", "true")
+ALLOW_TAG = ("sentinelops:allow-public", "true")
 FULL_BLOCK = {
     "BlockPublicAcls": True,
     "IgnorePublicAcls": True,
@@ -52,6 +54,10 @@ def _tags(s3, bucket: str) -> dict:
         raise
 
 
+def _allowlist() -> set[str]:
+    return {b.strip() for b in os.environ.get("ALLOWLISTED_BUCKETS", "").split(",") if b.strip()}
+
+
 def handler(event: dict, context=None, s3=None) -> dict:
     s3 = s3 or boto3.client("s3")
     evidence_bucket = os.environ["EVIDENCE_BUCKET"]
@@ -68,7 +74,7 @@ def handler(event: dict, context=None, s3=None) -> dict:
 
     before = _current_block(s3, bucket)
     tags = _tags(s3, bucket)
-    if tags.get(ALLOW_TAG[0]) == ALLOW_TAG[1]:
+    if tags.get(ALLOW_TAG[0]) == ALLOW_TAG[1] and bucket in _allowlist():
         action = "skipped-allowlisted"
     elif before == FULL_BLOCK:
         action = "no-change-needed"

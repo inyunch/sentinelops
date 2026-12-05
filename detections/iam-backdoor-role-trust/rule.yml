@@ -7,3 +7,5 @@ stratus:
 - aws.persistence.iam-backdoor-role
 response: alert-only
 status: poc
+nist_csf:
+- DE.CM-03

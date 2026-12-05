@@ -5,9 +5,14 @@ PLAN_DIR := infra/envs/sandbox
 
 .PHONY: setup up down verify-fast verify verify-weekly test lint
 
+# On Windows, `python3` may be the App Installer redirector (exits 49): fall back to `python`.
+PYTHON ?= $(shell python3 -c "" >/dev/null 2>&1 && echo python3 || echo python)
+
 setup:  ## local venv with test dependencies (no cloud account needed)
-	python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
-	@echo 'run: . .venv/bin/activate && make verify-fast'
+	$(PYTHON) -m venv .venv
+	@bin=.venv/bin; [ -d .venv/Scripts ] && bin=.venv/Scripts; \
+	  $$bin/python -m pip install -q -r requirements-dev.txt && \
+	  echo "run: . $$bin/activate && make verify-fast"
 
 up:
 	@echo "TODO: start the local stack (k3d / docker compose)"

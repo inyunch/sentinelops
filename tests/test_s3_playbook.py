@@ -52,13 +52,46 @@ def test_remediates_when_dry_run_off(s3, monkeypatch):
     assert evidence(s3, out["evidence"])["before"] is None  # before-state captured first
 
 
+ALLOW_TAG = {"Key": "sentinelops:allow-public", "Value": "true"}  # decision 8, docs/01-prfaq.md
+
+
+def tag_allow(s3):
+    s3.put_bucket_tagging(Bucket=TARGET, Tagging={"TagSet": [ALLOW_TAG]})
+
+
+# Changed for decision 8 (docs/01-prfaq.md): the POC skipped a bucket on the tag alone;
+# now the tag AND the Terraform-managed list (ALLOWLISTED_BUCKETS) are both required.
 def test_allowlisted_bucket_is_skipped_with_evidence(s3, monkeypatch):
     monkeypatch.setenv("DRY_RUN", "false")
-    s3.put_bucket_tagging(Bucket=TARGET, Tagging={"TagSet": [{"Key": pb.ALLOW_TAG[0], "Value": "true"}]})
+    monkeypatch.setenv("ALLOWLISTED_BUCKETS", f"other-bucket,{TARGET}")
+    tag_allow(s3)
     out = pb.handler(event(), s3=s3)
     assert out["action"] == "skipped-allowlisted"
     assert no_block(s3)
     assert evidence(s3, out["evidence"])["action"] == "skipped-allowlisted"
+
+
+def test_tag_alone_does_not_exempt_a_bucket(s3, monkeypatch):
+    monkeypatch.setenv("DRY_RUN", "false")
+    monkeypatch.delenv("ALLOWLISTED_BUCKETS", raising=False)
+    tag_allow(s3)
+    out = pb.handler(event(), s3=s3)
+    assert out["action"] == "remediated"
+    assert not no_block(s3)
+
+
+def test_list_alone_does_not_exempt_a_bucket(s3, monkeypatch):
+    monkeypatch.setenv("DRY_RUN", "false")
+    monkeypatch.setenv("ALLOWLISTED_BUCKETS", TARGET)
+    out = pb.handler(event(), s3=s3)
+    assert out["action"] == "remediated"
+
+
+def test_old_poc_tag_no_longer_exempts(s3, monkeypatch):
+    monkeypatch.setenv("DRY_RUN", "false")
+    monkeypatch.setenv("ALLOWLISTED_BUCKETS", TARGET)
+    s3.put_bucket_tagging(Bucket=TARGET, Tagging={"TagSet": [{"Key": "sentinelops:approved-public", "Value": "true"}]})
+    assert pb.handler(event(), s3=s3)["action"] == "remediated"
 
 
 def test_repeat_event_is_idempotent(s3, monkeypatch):

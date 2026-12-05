@@ -1,0 +1,11 @@
+id: ec2-password-data-requested
+title: EC2 Windows password data requested
+severity: medium
+mitre:
+- T1552
+stratus:
+- aws.credential-access.ec2-get-password-data
+response: alert-only
+nist_csf:
+- DE.CM-03
+status: poc

@@ -1,8 +1,10 @@
 import json
 import os
+import re
 
 import boto3
 import pytest
+import yaml
 
 from sentinelops.pattern import matches
 from sentinelops.rules import load_rules
@@ -40,3 +42,32 @@ def test_unsupported_operator_fails_loudly():
 
 def test_missing_field_does_not_match_literal():
     assert matches({"detail": {"eventName": ["StopLogging"]}}, {"detail": {}}) is False
+
+
+def _write_rule(root, meta):
+    d = root / meta["id"]
+    (d / "fixtures").mkdir(parents=True)
+    (d / "rule.yml").write_text(yaml.safe_dump(meta))
+    (d / "pattern.json").write_text('{"source": ["aws.s3"]}')
+    return d
+
+
+BASE_META = {
+    "id": "r1", "title": "t", "severity": "low", "mitre": ["T1"], "stratus": [],
+    "response": "alert-only", "status": "poc", "nist_csf": ["DE.CM-01"],
+}
+
+
+def test_rule_without_nist_csf_is_rejected(tmp_path):
+    meta = {k: v for k, v in BASE_META.items() if k != "nist_csf"}
+    _write_rule(tmp_path, meta)
+    with pytest.raises(ValueError, match="nist_csf"):
+        load_rules(tmp_path)
+
+
+def test_every_rule_maps_to_nist_csf_detect_or_respond():
+    for r in RULES:
+        ids = r.meta["nist_csf"]
+        assert ids, f"{r.meta['id']} has no NIST CSF 2.0 id"
+        for i in ids:
+            assert re.fullmatch(r"(DE|RS)\.[A-Z]{2}-\d{2}", i), f"{r.meta['id']}: bad CSF id {i!r}"

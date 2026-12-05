@@ -27,8 +27,8 @@ Detections live in Git as rules with test fixtures. CI rejects a rule that has n
 
 **Quote (hypothetical customer).** "We had GuardDuty on for a year and nobody read it. Now a public bucket is closed before anyone on the team has seen the alert, and the key and instance cases arrive already contained, with a note telling us what to check."
 
-**Targets (to be measured).** In a scripted run of 9 simulated attacks:
-- at least 8 detected;
+**Targets (to be measured).** In a scripted run of 10 simulated attacks:
+- at least 9 detected;
 - time to detect under 15 minutes;
 - time to remediate or contain under 5 minutes after detection;
 - an idle monthly cost under the $30 budget.
@@ -49,11 +49,11 @@ No. Bedrock receives the finding and returns text. Its role has no permissions e
 The research projects $5–20 a month for an idle sandbox. That is a projection, not a measurement (see the internal FAQ). A budget with alerts at 50%, 80% and 100% of $30 is part of the Terraform.
 
 **Which attacks does it catch?**
-The coverage set is 8 Stratus Red Team techniques plus 1 synthetic leaked-key event:
+The coverage set is 8 Stratus Red Team techniques plus 2 synthetic events (defined in `detections/coverage.yml`):
 
 | # | Technique | Exercises |
 |---|---|---|
-| 1 | `aws.exfiltration.s3-backdoor-bucket-policy` | S3 playbook |
+| 1 | Scripted `DeleteBucketPublicAccessBlock` on a test bucket | S3 playbook |
 | 2 | `aws.credential-access.ec2-steal-instance-credentials` | EC2 isolation playbook |
 | 3 | Synthetic CloudTrail event: AWS attaches `AWSCompromisedKeyQuarantine*` | key playbook |
 | 4 | `aws.defense-evasion.cloudtrail-stop` (blocked by the SCP; the denied attempt is detected) | detection |
@@ -61,7 +61,8 @@ The coverage set is 8 Stratus Red Team techniques plus 1 synthetic leaked-key ev
 | 6 | `aws.persistence.iam-backdoor-role` | detection |
 | 7 | `aws.exfiltration.ec2-share-ebs-snapshot` | detection |
 | 8 | `aws.credential-access.ec2-get-password-data` | detection |
-| 9 | `aws.discovery.ec2-enumerate-from-instance` | detection |
+| 9 | `aws.discovery.ec2-enumerate-from-instance` | expected gap: needs a threshold rule (out of scope for v1) |
+| 10 | `aws.exfiltration.s3-backdoor-bucket-policy` (grants one external account, which Block Public Access does not treat as public) | detection |
 
 **Can I add my own detections?**
 Yes. Add a folder with `rule.yml` (Sigma-style metadata, ATT&CK tag, NIST CSF 2.0 ID), `pattern.json` (an EventBridge pattern), and positive and negative CloudTrail fixtures. CI tests the pattern against the fixtures.
@@ -127,4 +128,4 @@ Decision 8 was chosen by the owner. The others were the AI assistant's calls, ma
 | 7 | Cost cap | $30 a month; alerts at 50/80/100%; suspend/stop runbook | Research projection $5–20 idle, plus headroom for simulation days |
 | 8 | Playbook automation | S3 automatic, with an allowlist; key and EC2 contain-then-approve | **The owner's choice.** Contain fast without risking outages |
 | 9 | Rule format | Sigma-style `rule.yml` + EventBridge `pattern.json`, no converter | Testable directly with `test-event-pattern`; no converter to maintain |
-| 10 | Attack set and targets | The 9 items above; ≥8/9 detected, time to detect < 15 min, time to remediate or contain < 5 min after detection | Covers all three playbooks and the main persistence and exfiltration paths |
+| 10 | Attack set and targets | The 10 items above; ≥9/10 detected, time to detect < 15 min, time to remediate or contain < 5 min after detection | Covers all three playbooks and the main persistence and exfiltration paths. **Corrected 2026-12-05:** the first draft had 9 items and used the bucket-policy backdoor to exercise the S3 playbook, which it cannot do; the owner to confirm |

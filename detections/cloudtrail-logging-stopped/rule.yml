@@ -8,3 +8,5 @@ stratus:
 - aws.defense-evasion.cloudtrail-delete
 response: alert-only
 status: poc
+nist_csf:
+- DE.CM-09
