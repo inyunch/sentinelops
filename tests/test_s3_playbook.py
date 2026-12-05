@@ -122,3 +122,40 @@ def test_evidence_uses_cmk_when_configured(s3, monkeypatch):
     out = pb.handler(event(eid="evt-kms"), s3=s3)
     head = s3.head_object(Bucket=EVIDENCE, Key=out["evidence"])
     assert head["ServerSideEncryption"] == "aws:kms"
+
+
+class FailOnceOnBlock:
+    """Real (moto) S3 client whose first put_public_access_block call fails, like a throttle."""
+
+    def __init__(self, client):
+        self._c, self.failed = client, False
+
+    def __getattr__(self, name):
+        return getattr(self._c, name)
+
+    def put_public_access_block(self, **kw):
+        if not self.failed:
+            self.failed = True
+            raise RuntimeError("simulated throttle")
+        return self._c.put_public_access_block(**kw)
+
+
+def test_retry_after_failed_remediation_still_remediates(s3, monkeypatch):
+    # Codex review finding: evidence written, remediation failed, retry said already-handled.
+    monkeypatch.setenv("DRY_RUN", "false")
+    flaky = FailOnceOnBlock(s3)
+    with pytest.raises(RuntimeError):
+        pb.handler(event(), s3=flaky)
+    out = pb.handler(event(), s3=flaky)
+    assert out["action"] == "remediated"
+    assert s3.get_public_access_block(Bucket=TARGET)["PublicAccessBlockConfiguration"] == pb.FULL_BLOCK
+    assert len(s3.list_objects_v2(Bucket=EVIDENCE)["Contents"]) == 1
+    assert evidence(s3, out["evidence"])["before"] is None  # original before-state kept
+
+
+def test_event_without_id_is_rejected(s3, monkeypatch):
+    # Codex adversarial review: events without an id all shared the key "no-id" and suppressed each other.
+    monkeypatch.setenv("DRY_RUN", "false")
+    with pytest.raises(ValueError, match="id"):
+        pb.handler({"detail": {"requestParameters": {"bucketName": TARGET}}}, s3=s3)
+    assert no_block(s3) and "Contents" not in s3.list_objects_v2(Bucket=EVIDENCE)

@@ -7,13 +7,15 @@
   ],
   "detail": {
     "eventName": [
-      "PutBucketPolicy"
+      "PutBucketPolicy",
+      "PutBucketAcl",
+      "PutAccessPointPolicy"
     ],
     "userIdentity": {
       "arn": [
         {
           "anything-but": {
-            "prefix": "arn:aws:sts::111122223333:assumed-role/terraform-ci"
+            "prefix": "arn:aws:sts::111122223333:assumed-role/terraform-ci/"
           }
         }
       ]

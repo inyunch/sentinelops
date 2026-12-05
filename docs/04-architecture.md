@@ -28,6 +28,6 @@ flowchart LR
 
 **POC test backends:** moto in CI, the AWS Emulator on the owner's machine. Neither can prove IAM denials. See ADR-0002.
 
-**POC built on this branch:** `src/sentinelops/pattern.py`, `rules.py`, `playbooks/s3_public_access.py`, plus 9 rules under `detections/` and the attack set in `detections/coverage.yml`. Terraform comes in phase 2.
+**POC built on this branch:** `src/sentinelops/pattern.py`, `rules.py`, `playbooks/s3_public_access.py`, plus 10 rules under `detections/` and the attack set in `detections/coverage.yml`. Terraform comes in phase 2.
 
 Well-Architected review (docs/wa-review.md): TBD (run aws-well-architected-review once Terraform exists).

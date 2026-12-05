@@ -1,0 +1,11 @@
+# date=2026-12-05T20:14Z  cmd: make setup && . .venv/Scripts/activate && make verify-fast  (Python 3.12.10, moto backend, Windows Git Bash)
+lint: no Terraform yet, skipped
+All checks passed!
+............................................ssssssssssssssssssssssssssss [ 71%]
+sssssssssss..................                                            [100%]
+62 passed, 39 skipped in 8.87s
+checkov: no Terraform yet, skipped
+3:14PM INF 6 commits scanned.
+3:14PM INF scanned ~110240 bytes (110.24 KB) in 373ms
+3:14PM INF no leaks found
+exit=0

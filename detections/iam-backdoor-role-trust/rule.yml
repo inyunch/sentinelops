@@ -1,5 +1,5 @@
 id: iam-backdoor-role-trust
-title: Role trust policy updated (possible backdoor role)
+title: Role created or trust policy updated outside Terraform (possible backdoor role)
 severity: medium
 mitre:
 - T1098

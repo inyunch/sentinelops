@@ -7,7 +7,9 @@
   ],
   "detail": {
     "eventName": [
-      "AttachUserPolicy"
+      "AttachUserPolicy",
+      "AttachGroupPolicy",
+      "AttachRolePolicy"
     ],
     "requestParameters": {
       "policyArn": [

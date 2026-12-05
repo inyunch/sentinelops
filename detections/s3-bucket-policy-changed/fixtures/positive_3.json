@@ -1,0 +1,27 @@
+{
+  "version": "0",
+  "id": "fixture-PutBucketAcl",
+  "detail-type": "AWS API Call via CloudTrail",
+  "source": "aws.s3",
+  "account": "111122223333",
+  "time": "2026-12-05T00:00:00Z",
+  "region": "us-east-1",
+  "resources": [],
+  "detail": {
+    "eventVersion": "1.09",
+    "eventSource": "s3.amazonaws.com",
+    "eventName": "PutBucketAcl",
+    "awsRegion": "us-east-1",
+    "sourceIPAddress": "198.51.100.7",
+    "userIdentity": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::111122223333:user/demo"
+    },
+    "requestParameters": {
+      "bucketName": "demo-data",
+      "x-amz-acl": [
+        "public-read"
+      ]
+    }
+  }
+}

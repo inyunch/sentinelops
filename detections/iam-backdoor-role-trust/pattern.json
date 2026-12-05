@@ -7,13 +7,14 @@
   ],
   "detail": {
     "eventName": [
-      "UpdateAssumeRolePolicy"
+      "UpdateAssumeRolePolicy",
+      "CreateRole"
     ],
     "userIdentity": {
       "arn": [
         {
           "anything-but": {
-            "prefix": "arn:aws:sts::111122223333:assumed-role/terraform-ci"
+            "prefix": "arn:aws:sts::111122223333:assumed-role/terraform-ci/"
           }
         }
       ]

@@ -29,7 +29,7 @@ Status: draft. Every former **[default]** is now decided: see the decision table
 
 ## Acceptance criteria
 - AC1 (FR2) Given a rule folder without negative fixtures or without `nist_csf`, when tests run, then CI fails.
-- AC2 (FR3) Given the 9 POC rules, when `make test` runs, then all positive fixtures match and all negatives do not.
+- AC2 (FR3) Given the 10 POC rules, when `make test` runs, then all positive fixtures match and all negatives do not.
 - AC3 (FR3) Given AWS_ENDPOINT_URL is set, when tests run, then `TestEventPattern` agrees with every fixture result.
 - AC4 (FR4, FR5) Given no DRY_RUN variable, when the playbook runs, then the bucket is unchanged and the action is `planned`.
 - AC5 (FR4) Given DRY_RUN=false and a bucket without Block Public Access, then all four settings are true afterwards.

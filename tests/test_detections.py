@@ -71,3 +71,31 @@ def test_every_rule_maps_to_nist_csf_detect_or_respond():
         assert ids, f"{r.meta['id']} has no NIST CSF 2.0 id"
         for i in ids:
             assert re.fullmatch(r"(DE|RS)\.[A-Z]{2}-\d{2}", i), f"{r.meta['id']}: bad CSF id {i!r}"
+
+
+def _loose_arn_exclusions(node):
+    """anything-but prefixes on ARNs that do not end at a '/' boundary (e.g. '.../terraform-ci')."""
+    found = []
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k == "anything-but" and isinstance(v, dict) and str(v.get("prefix", "")).startswith("arn:"):
+                if not v["prefix"].endswith("/"):
+                    found.append(v["prefix"])
+            else:
+                found += _loose_arn_exclusions(v)
+    elif isinstance(node, list):
+        for v in node:
+            found += _loose_arn_exclusions(v)
+    return found
+
+
+def test_loose_arn_exclusion_is_detected_by_the_check():
+    old = {"arn": [{"anything-but": {"prefix": "arn:aws:sts::111122223333:assumed-role/terraform-ci"}}]}
+    assert _loose_arn_exclusions(old) == ["arn:aws:sts::111122223333:assumed-role/terraform-ci"]
+
+
+def test_no_rule_excludes_principals_by_a_loose_arn_prefix():
+    # Harness fix (docs/harness-log.md, 2026-12-05): a prefix without a trailing '/' also exempts
+    # look-alike roles such as terraform-ci-backdoor.
+    for r in RULES:
+        assert not _loose_arn_exclusions(r.pattern), r.meta["id"]

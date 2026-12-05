@@ -11,7 +11,9 @@
     ],
     "eventName": [
       "StopLogging",
-      "DeleteTrail"
+      "DeleteTrail",
+      "PutEventSelectors",
+      "UpdateTrail"
     ]
   }
 }
