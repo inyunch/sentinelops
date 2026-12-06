@@ -1,0 +1,54 @@
+{
+  "eventVersion": "1.08",
+  "userIdentity": {
+    "type": "AssumedRole",
+    "principalId": "AROAIJIESMXKGCJRCTPR6:bpatel@splunk.local",
+    "arn": "arn:aws:sts::591511666666:assumed-role/okta_adm_role/bpatel@splunk.local",
+    "accountId": "591511666666",
+    "accessKeyId": "REDACTED",
+    "sessionContext": {
+      "sessionIssuer": {
+        "type": "Role",
+        "principalId": "AROAIJIESMXKGCJRCTPR6",
+        "arn": "arn:aws:iam::591511666666:role/okta_adm_role",
+        "accountId": "591511666666",
+        "userName": "okta_adm_role"
+      },
+      "webIdFederationData": {},
+      "attributes": {
+        "creationDate": "2021-06-22T20:29:58Z",
+        "mfaAuthenticated": "false"
+      }
+    }
+  },
+  "eventTime": "2021-06-22T21:04:59Z",
+  "eventSource": "ec2.amazonaws.com",
+  "eventName": "ModifySnapshotAttribute",
+  "awsRegion": "us-east-2",
+  "sourceIPAddress": "72.135.232.230",
+  "userAgent": "console.ec2.amazonaws.com",
+  "requestParameters": {
+    "snapshotId": "snap-03fb276e9eb29328e",
+    "createVolumePermission": {
+      "remove": {
+        "items": [
+          {
+            "group": "all"
+          }
+        ]
+      }
+    },
+    "attributeType": "CREATE_VOLUME_PERMISSION"
+  },
+  "responseElements": {
+    "requestId": "3130a605-39b1-4008-a0a6-b8a14ae39bc7",
+    "_return": true
+  },
+  "requestID": "3130a605-39b1-4008-a0a6-b8a14ae39bc7",
+  "eventID": "1be03fc9-5b65-405b-8350-588cf5092008",
+  "readOnly": false,
+  "eventType": "AwsApiCall",
+  "managementEvent": true,
+  "recipientAccountId": "591511666666",
+  "eventCategory": "Management"
+}

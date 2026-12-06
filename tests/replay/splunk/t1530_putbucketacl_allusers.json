@@ -1,0 +1,48 @@
+{
+  "eventVersion": "1.08",
+  "userIdentity": {
+    "type": "IAMUser",
+    "principalId": "AIDAYTOGP2RLNALZHZ6KX",
+    "arn": "arn:aws:iam::111111111111:user/patrick_cli",
+    "accountId": "111111111111",
+    "accessKeyId": "REDACTED",
+    "userName": "patrick_cli"
+  },
+  "eventTime": "2021-01-12T12:54:55Z",
+  "eventSource": "s3.amazonaws.com",
+  "eventName": "PutBucketAcl",
+  "awsRegion": "eu-central-1",
+  "sourceIPAddress": "95.90.199.65",
+  "userAgent": "[aws-cli/2.0.45 Python/3.7.4 Darwin/20.2.0 exe/x86_64 command/s3api.put-bucket-acl]",
+  "requestParameters": {
+    "bucketName": "patricktestbucket18",
+    "Host": "patricktestbucket18.s3.eu-central-1.amazonaws.com",
+    "acl": "",
+    "accessControlList": {
+      "x-amz-grant-full-control": "uri=http://acs.amazonaws.com/groups/global/AllUsers"
+    }
+  },
+  "responseElements": null,
+  "additionalEventData": {
+    "SignatureVersion": "SigV4",
+    "CipherSuite": "ECDHE-RSA-AES128-GCM-SHA256",
+    "bytesTransferredIn": 0,
+    "AuthenticationMethod": "AuthHeader",
+    "x-amz-id-2": "scZERIZK5LRDCDhuMiInHOMOmCvG0gECXgEX5PcDnm1o5bFUtQ431yuar4Ds/cKFUEcOGCGoYi0=",
+    "bytesTransferredOut": 0
+  },
+  "requestID": "DDFD8983286EC6A2",
+  "eventID": "5e2bf999-6c99-4fdb-b263-569772bbc335",
+  "readOnly": false,
+  "resources": [
+    {
+      "accountId": "111111111111",
+      "type": "AWS::S3::Bucket",
+      "ARN": "arn:aws:s3:::patricktestbucket18"
+    }
+  ],
+  "eventType": "AwsApiCall",
+  "managementEvent": true,
+  "eventCategory": "Management",
+  "recipientAccountId": "111111111111"
+}

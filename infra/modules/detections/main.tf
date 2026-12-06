@@ -15,8 +15,9 @@ resource "aws_cloudwatch_event_rule" "detection" {
   name          = "${var.name}-${each.key}"
   description   = substr(each.value.meta.title, 0, 512)
   event_pattern = each.value.pattern
-  state         = "ENABLED"
-  tags          = merge(var.tags, { Rule = each.key, Severity = each.value.meta.severity })
+  # Read-only CloudTrail events (Get*/Describe*/List*) reach a rule only in this state (rule.yml readonly_events).
+  state = try(each.value.meta.readonly_events, false) ? "ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS" : "ENABLED"
+  tags  = merge(var.tags, { Rule = each.key, Severity = each.value.meta.severity })
 }
 
 resource "aws_cloudwatch_event_target" "alert" {

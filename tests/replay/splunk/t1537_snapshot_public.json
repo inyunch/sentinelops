@@ -1,0 +1,41 @@
+{
+  "eventVersion": "1.08",
+  "userIdentity": {
+    "type": "IAMUser",
+    "principalId": "AIDAYTOGP2RLEHRX5YWNV",
+    "arn": "arn:aws:iam::591511666666:user/bhavin_cli",
+    "accountId": "591511666666",
+    "accessKeyId": "REDACTED",
+    "userName": "bhavin_cli"
+  },
+  "eventTime": "2021-06-22T20:58:37Z",
+  "eventSource": "ec2.amazonaws.com",
+  "eventName": "ModifySnapshotAttribute",
+  "awsRegion": "us-east-2",
+  "sourceIPAddress": "72.135.232.230",
+  "userAgent": "aws-cli/2.0.62 Python/3.9.2 Darwin/19.6.0 source/x86_64 command/ec2.modify-snapshot-attribute",
+  "requestParameters": {
+    "snapshotId": "snap-03fb276e9eb29328e",
+    "createVolumePermission": {
+      "add": {
+        "items": [
+          {
+            "group": "all"
+          }
+        ]
+      }
+    },
+    "attributeType": "CREATE_VOLUME_PERMISSION"
+  },
+  "responseElements": {
+    "requestId": "ac7be9f0-04ab-41cb-bc4f-554ead99baa2",
+    "_return": true
+  },
+  "requestID": "ac7be9f0-04ab-41cb-bc4f-554ead99baa2",
+  "eventID": "fab03b36-09e5-4ec8-b7b4-69a13ef6a59b",
+  "readOnly": false,
+  "eventType": "AwsApiCall",
+  "managementEvent": true,
+  "recipientAccountId": "591511666666",
+  "eventCategory": "Management"
+}

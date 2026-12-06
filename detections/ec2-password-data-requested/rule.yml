@@ -9,3 +9,6 @@ response: alert-only
 nist_csf:
 - DE.CM-03
 status: poc
+# GetPasswordData is a read-only call: EventBridge delivers it only to a rule in state
+# ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS, and only if the trail logs read events.
+readonly_events: true

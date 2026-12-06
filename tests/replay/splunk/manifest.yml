@@ -1,0 +1,52 @@
+# Labeled attack replay: real CloudTrail records from Splunk attack_data (see ATTRIBUTION).
+# Each sample is one raw CloudTrail record; tests/test_replay.py wraps it as an EventBridge event
+# and checks the rule's pattern. `expected: false` marks a real event the rule must NOT match.
+# source = path in github.com/splunk/attack_data at commit 282ddc739c551822584515f10fc7849d1f736bba
+samples:
+  - file: t1530_putbucketacl_allusers.json
+    source: datasets/attack_techniques/T1530/aws_s3_public_bucket/aws_cloudtrail_events.json#L7
+    rule: s3-bucket-policy-changed
+    expected: true
+  - file: t1530_putbucketacl_authenticatedusers.json
+    source: datasets/attack_techniques/T1530/aws_s3_public_bucket/aws_cloudtrail_events.json#L1
+    rule: s3-bucket-policy-changed
+    expected: true
+  - file: t1562_stoplogging.json
+    source: datasets/attack_techniques/T1562.008/stop_delete_cloudtrail/aws_cloudtrail_events.json#L1
+    rule: cloudtrail-logging-stopped
+    expected: true
+  - file: t1562_deletetrail.json
+    source: datasets/attack_techniques/T1562.008/stop_delete_cloudtrail/aws_cloudtrail_events.json#L2
+    rule: cloudtrail-logging-stopped
+    expected: true
+  - file: t1562_updatetrail.json
+    source: datasets/attack_techniques/T1562.008/update_cloudtrail/aws_cloudtrail_events.json#L3
+    rule: cloudtrail-logging-stopped
+    expected: true
+  - file: t1537_snapshot_shared_account.json
+    source: datasets/attack_techniques/T1537/aws_snapshot_exfil/aws_cloudtrail_events.json#L8
+    rule: ebs-snapshot-shared-externally
+    expected: true
+  - file: t1537_snapshot_public.json
+    source: datasets/attack_techniques/T1537/aws_snapshot_exfil/aws_cloudtrail_events.json#L7
+    rule: ebs-snapshot-made-public
+    expected: true
+  - file: t1537_snapshot_public_removed.json
+    source: datasets/attack_techniques/T1537/aws_snapshot_exfil/aws_cloudtrail_events.json#L3
+    rule: ebs-snapshot-made-public
+    expected: false  # removes the public grant: the fix, not the attack
+  - file: t1552_getpassworddata.json
+    source: datasets/attack_techniques/T1552/aws_getpassworddata/aws_cloudtrail_events.json#L1
+    rule: ec2-password-data-requested
+    expected: true
+  - file: t1098_createrole_external_account.json
+    source: datasets/attack_techniques/T1098.003/aws_iam_role_created_with_external_trust/aws_iam_role_created_with_external_trust.json#L1
+    rule: iam-backdoor-role-trust
+    expected: true
+  - file: t1098_createrole_any_principal.json
+    source: datasets/attack_techniques/T1098.003/aws_iam_role_created_with_external_trust/aws_iam_role_created_with_external_trust.json#L2
+    rule: iam-backdoor-role-trust
+    expected: true
+# No public Splunk sample (checked 2026-12-05): s3-block-public-access-removed, iam-admin-policy-attached,
+# iam-key-quarantine-attached, ec2-instance-credentials-exfiltrated (a GuardDuty finding, not CloudTrail).
+# T1537/aws_ami_shared_public (ModifyImageAttribute) has no rule: an AMI-sharing gap, see issue #3.
