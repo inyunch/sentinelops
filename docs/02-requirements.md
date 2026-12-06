@@ -27,10 +27,11 @@ Status: draft. Every former **[default]** is now decided: see the decision table
 - FR10 `detections/coverage.yml` defines the attack set (D10): 8 Stratus techniques + 2 synthetic events, target 9 detected. Each item names a rule that lists it, or is marked as an expected gap with a reason.
 - FR11 Response levels (D8): S3 public access is auto-remediated; leaked keys (deny policy + tag) and compromised EC2 (snapshot, then two-step isolation) are contained automatically and wait for human approval before anything destructive. All other rules alert only.
 - FR12 Rules are replayed against real data: labeled attack CloudTrail (Splunk attack_data, `tests/replay/`) and real-world noise (flaws.cloud, `make fp-budget`). A rule that must see a read-only call sets `readonly_events: true`, which deploys it in state `ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS`.
+- FR13 The S3 playbook acts only on the event its rule delivers (source `aws.s3`, eventName `DeleteBucketPublicAccessBlock`, account `EXPECTED_ACCOUNT_ID`), refuses to act without the evidence CMK, and logs every rejection as the `RejectedEvents` metric. Its Terraform role grants exactly the S3 calls the code makes (issue #2, ADR-0008).
 
 ## Acceptance criteria
 - AC1 (FR2) Given a rule folder without negative fixtures or without `nist_csf`, when tests run, then CI fails.
-- AC2 (FR3) Given the 10 POC rules, when `make test` runs, then all positive fixtures match and all negatives do not.
+- AC2 (FR3) Given every rule under `detections/` (16 as of 2026-12-05), when `make test` runs, then all positive fixtures match and all negatives do not.
 - AC3 (FR3) Given AWS_ENDPOINT_URL is set, when tests run, then `TestEventPattern` agrees with every fixture result.
 - AC4 (FR4, FR5) Given no DRY_RUN variable, when the playbook runs, then the bucket is unchanged and the action is `planned`.
 - AC5 (FR4) Given DRY_RUN=false and a bucket without Block Public Access, then all four settings are true afterwards.
@@ -43,6 +44,8 @@ Status: draft. Every former **[default]** is now decided: see the decision table
 - AC11 (FR3) Given a `StopLogging` call denied by the SCP (errorCode AccessDenied), then `cloudtrail-logging-stopped` matches it.
 - AC12 (FR12) Given each labeled Splunk sample in `tests/replay/splunk/manifest.yml`, then its rule matches it exactly as labeled, and a rule whose sample is read-only sets `readonly_events: true`.
 - AC13 (FR12) Given the flaws.cloud logs, when `make fp-budget` runs, then every match is labeled in 06-results as attack activity, expected noise or false positive, and each false positive is tuned test-first or has a written reason.
+- AC14 (FR13) Given an event with the wrong source, eventName or account, a malformed event, or `DRY_RUN=false` without the CMK, then the playbook raises, changes nothing, and logs `RejectedEvents`.
+- AC15 (FR13) Given the playbook code, then every S3 call it makes is granted in `infra/modules/playbook_s3`, nothing else is, and no action is a wildcard.
 
 ## SLIs / SLOs (phase 2, measured in a sandbox; the POC cannot measure these)
 | SLI | SLO (D10) | Error budget |

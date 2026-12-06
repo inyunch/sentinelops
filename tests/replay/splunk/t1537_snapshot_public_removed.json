@@ -2,8 +2,8 @@
   "eventVersion": "1.08",
   "userIdentity": {
     "type": "AssumedRole",
-    "principalId": "AROAIJIESMXKGCJRCTPR6:bpatel@splunk.local",
-    "arn": "arn:aws:sts::591511666666:assumed-role/okta_adm_role/bpatel@splunk.local",
+    "principalId": "AROAIJIESMXKGCJRCTPR6:redacted-email",
+    "arn": "arn:aws:sts::591511666666:assumed-role/okta_adm_role/redacted-email",
     "accountId": "591511666666",
     "accessKeyId": "REDACTED",
     "sessionContext": {

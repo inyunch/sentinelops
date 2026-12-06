@@ -47,6 +47,17 @@ samples:
     source: datasets/attack_techniques/T1098.003/aws_iam_role_created_with_external_trust/aws_iam_role_created_with_external_trust.json#L2
     rule: iam-backdoor-role-trust
     expected: true
+  - file: t1537_ami_shared_account.json
+    source: datasets/attack_techniques/T1537/aws_ami_shared_public/aws_cloudtrail_events.json#L1
+    rule: ec2-ami-shared-externally
+    expected: true
+  - file: t1537_ami_public.json
+    source: datasets/attack_techniques/T1537/aws_ami_shared_public/aws_cloudtrail_events.json#L2
+    rule: ec2-ami-made-public
+    expected: true
+  - file: t1537_ami_public.json
+    source: datasets/attack_techniques/T1537/aws_ami_shared_public/aws_cloudtrail_events.json#L2
+    rule: ec2-ami-shared-externally
+    expected: false  # public grant, not an account share: ec2-ami-made-public owns it
 # No public Splunk sample (checked 2026-12-05): s3-block-public-access-removed, iam-admin-policy-attached,
 # iam-key-quarantine-attached, ec2-instance-credentials-exfiltrated (a GuardDuty finding, not CloudTrail).
-# T1537/aws_ami_shared_public (ModifyImageAttribute) has no rule: AMI-sharing gap, added to issue #3.

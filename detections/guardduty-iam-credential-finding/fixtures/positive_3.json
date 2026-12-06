@@ -1,0 +1,26 @@
+{
+  "version": "0",
+  "id": "fixture-anomalous",
+  "detail-type": "GuardDuty Finding",
+  "source": "aws.guardduty",
+  "account": "111122223333",
+  "time": "2026-12-05T00:00:00Z",
+  "region": "us-east-1",
+  "resources": [],
+  "detail": {
+    "schemaVersion": "2.0",
+    "accountId": "111122223333",
+    "region": "us-east-1",
+    "id": "f-anomalous",
+    "type": "CredentialAccess:IAMUser/AnomalousBehavior",
+    "severity": 5,
+    "resource": {
+      "resourceType": "AccessKey",
+      "accessKeyDetails": {
+        "accessKeyId": "AKIAIOSFODNN7EXAMPLE",
+        "userType": "IAMUser",
+        "userName": "demo"
+      }
+    }
+  }
+}

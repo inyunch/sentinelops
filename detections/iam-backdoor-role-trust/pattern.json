@@ -6,6 +6,9 @@
     "AWS API Call via CloudTrail"
   ],
   "detail": {
+    "eventSource": [
+      "iam.amazonaws.com"
+    ],
     "eventName": [
       "UpdateAssumeRolePolicy",
       "CreateRole"

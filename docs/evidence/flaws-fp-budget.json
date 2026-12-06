@@ -563,6 +563,20 @@
         }
       ]
     },
+    "ec2-ami-made-public": {
+      "matches": 0,
+      "by_event_name": {},
+      "by_principal": {},
+      "by_error_code": {},
+      "samples": []
+    },
+    "ec2-ami-shared-externally": {
+      "matches": 0,
+      "by_event_name": {},
+      "by_principal": {},
+      "by_error_code": {},
+      "samples": []
+    },
     "ec2-instance-credentials-exfiltrated": {
       "matches": 0,
       "by_event_name": {},
@@ -715,6 +729,13 @@
           "principal": "arn:aws:iam::811596193553:user/backup"
         }
       ]
+    },
+    "guardduty-iam-credential-finding": {
+      "matches": 0,
+      "by_event_name": {},
+      "by_principal": {},
+      "by_error_code": {},
+      "samples": []
     },
     "iam-admin-policy-attached": {
       "matches": 1,
@@ -896,7 +917,178 @@
         }
       ]
     },
+    "iam-inline-policy-put": {
+      "matches": 14,
+      "by_event_name": {
+        "PutUserPolicy": 8,
+        "PutRolePolicy": 6
+      },
+      "by_principal": {
+        "arn:aws:iam::811596193553:root": 7,
+        "arn:aws:iam::811596193553:user/backup": 4,
+        "arn:aws:iam::811596193553:user/Level6": 3
+      },
+      "by_error_code": {
+        "AccessDenied": 7,
+        "none": 5,
+        "LimitExceededException": 2
+      },
+      "samples": [
+        {
+          "eventTime": "2017-02-19T19:50:59Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "PutRolePolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "console.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "roleName": "flaws",
+            "policyDocument": "{\n    \"Version\": \"2012-10-17\",\n    \"Statement\": [\n        {\n            \"Effect\": \"Allow\",\n            \"Action\": [\n                \"s3:Get*\",\n                \"s3:List*\"\n            ],\n            \"Resource\": [\n                \"arn:aws:s3:::b5677c799b465420d8e7b0a6689a0bb0c4afbc9e.flaws.cloud\",\n                \"arn:aws:s3:::b5677c799b465420d8e7b0a6689a0bb0c4afbc9e.flaws.cloud/*\"\n            ]\n        }\n    ]\n}",
+            "policyName": "Read_level3_bucket"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-02-26T20:03:06Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "PutRolePolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "console.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "roleName": "flaws",
+            "policyDocument": "{\n    \"Version\": \"2012-10-17\",\n    \"Statement\": [\n        {\n            \"Effect\": \"Allow\",\n            \"Action\": [\n                \"s3:Get*\",\n                \"s3:List*\"\n            ],\n            \"Resource\": [\n                \"arn:aws:s3:::level6-588e81908c84e62a6dd8202d535469dd.flaws.cloud\",\n                \"arn:aws:s3:::level6-588e81908c84e62a6dd8202d535469dd.flaws.cloud/*\"\n            ]\n        }\n    ]\n}",
+            "policyName": "read_level_6_bucket"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-02-26T23:47:00Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "PutRolePolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "console.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "roleName": "lambda_basic_execution",
+            "policyDocument": "{\n    \"Version\": \"2012-10-17\",\n    \"Statement\": [\n        {\n            \"Effect\": \"Allow\",\n            \"Action\": \"logs:CreateLogGroup\",\n            \"Resource\": \"arn:aws:logs:us-west-2:811596193553:*\"\n        },\n        {\n            \"Effect\": \"Allow\",\n            \"Action\": [\n                \"logs:CreateLogStream\",\n                \"logs:PutLogEvents\"\n            ],\n            \"Resource\": [\n                \"arn:aws:logs:us-west-2:811596193553:log-group:/aws/lambda/level6:*\"\n            ]\n        }\n    ]\n}",
+            "policyName": "oneClick_lambda_basic_execution_0536793328668"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-03-01T20:36:32Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "PutRolePolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "204.252.37.154",
+          "userAgent": "ElasticWolf/5.0.0",
+          "errorCode": "AccessDenied",
+          "requestParameters": null,
+          "principal": "arn:aws:iam::811596193553:user/Level6"
+        },
+        {
+          "eventTime": "2018-08-05T16:53:54Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "PutRolePolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "cloudformation.amazonaws.com",
+          "userAgent": "cloudformation.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "roleName": "SummitRouteAudit",
+            "policyDocument": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"s3:GetObject\",\"s3:ListBucket\"],\"Resource\":[\"arn:aws:s3:::NONE/*\",\"arn:aws:s3:::NONE\"],\"Effect\":\"Allow\"}]}",
+            "policyName": "SummitRouteLogAccess"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2018-08-05T16:53:55Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "PutRolePolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "cloudformation.amazonaws.com",
+          "userAgent": "cloudformation.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "roleName": "SummitRouteAudit",
+            "policyDocument": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"acm:DescribeCertificate\",\"apigateway:GET\",\"ec2:DescribeLaunchTemplates\",\"eks:DescribeCluster\",\"eks:ListClusters\",\"elasticfilesystem:DescribeMountTargetSecurityGroups\",\"elasticfilesystem:DescribeMountTargets\",\"elasticmapreduce:DescribeCluster\",\"elasticmapreduce:DescribeSecurityConfiguration\",\"events:DescribeRule\",\"fms:ListComplianceStatus\",\"fms:ListPolicies\",\"guardduty:ListDetectors\",\"guardduty:ListFindings\",\"guardduty:ListIPSets\",\"guardduty:ListInvitations\",\"guardduty:ListMembers\",\"guardduty:ListThreatIntelSets\",\"iam:GetSSHPublicKey\",\"inspector:DescribeAssessmentRuns\",\"inspector:DescribeAssessmentTargets\",\"inspector:DescribeAssessmentTemplates\",\"inspector:DescribeCrossAccountAccessRole\",\"inspector:DescribeFindings\",\"inspector:DescribeResourceGroups\",\"inspector:DescribeRulesPackages\",\"iot:DescribeAuthorizer\",\"iot:DescribeCACertificate\",\"iot:DescribeCertificate\",\"iot:DescribeDefaultAuthorizer\",\"iot:GetPolicy\",\"iot:GetPolicyVersion\",\"lambda:GetFunctionConfiguration\",\"lightsail:GetInstances\",\"lightsail:GetLoadBalancers\",\"opsworks:DescribeStacks\",\"organizations:DescribeAccount\",\"organizations:DescribeCreateAccountStatus\",\"organizations:DescribeHandshake\",\"organizations:DescribeOrganization\",\"organizations:DescribeOrganizationalUnit\",\"organizations:DescribePolicy\",\"organizations:ListAWSServiceAccessForOrganization\",\"shield:DescribeAttack\",\"shield:DescribeProtection\",\"shield:DescribeSubscription\",\"sso:DescribePermissionsPolicies\",\"sso:ListApplicationInstanceCertificates\",\"sso:ListApplicationInstances\",\"sso:ListApplicationTemplates\",\"sso:ListApplications\",\"sso:ListDirectoryAssociations\",\"sso:ListPermissionSets\",\"sso:ListProfileAssociations\",\"sso:ListProfiles\"],\"Resource\":\"*\",\"Effect\":\"Allow\"}]}",
+            "policyName": "SummitRouteAdditionalViewPrivileges"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2018-10-12T18:18:55Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "PutUserPolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "82.247.92.218",
+          "userAgent": "Boto3/1.7.48 Python/3.5.3 Linux/4.9.0-7-amd64 Botocore/1.10.48",
+          "errorCode": "AccessDenied",
+          "requestParameters": null,
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2019-03-03T16:39:31Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "PutUserPolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "2.7.223.252",
+          "userAgent": "console.amazonaws.com",
+          "errorCode": "LimitExceededException",
+          "requestParameters": {
+            "policyDocument": "{\n            \"Version\": \"2012-10-17\", \n            \"Statement\": [\n                {\n                    \"Action\": [\n                        \"acm:Describe*\", \n                        \"acm:List*\", \n                        \"application-autoscaling:Describe*\", \n                        \"appmesh:Describe*\", \n                        \"appmesh:List*\", \n                        \"appsync:List*\", \n                        \"athena:List*\", \n                        \"autoscaling:Describe*\", \n                        \"batch:DescribeComputeEnvironments\", \n                        \"batch:DescribeJobDefinitions\", \n                        \"chime:List*\", \n                        \"cloud9:Describe*\", \n                        \"cloud9:ListEnvironments\", \n                        \"clouddirectory:ListDirectories\", \n                        \"cloudformation:DescribeStack*\", \n                        \"cloudformation:GetTemplate\", \n                        \"cloudformation:ListStack*\", \n                        \"cloudformation:GetStackPolicy\", \n                        \"cloudfront:Get*\", \n                        \"cloudfront:List*\", \n                        \"cloudhsm:ListHapgs\", \n                        \"cloudhsm:ListHsms\", \n                        \"cloudhsm:ListLunaClients\", \n                        \"cloudsearch:DescribeDomains\", \n                        \"cloudsearch:DescribeServiceAccessPolicies\", \n                        \"cloudtrail:DescribeTrails\", \n                        \"cloudtrail:GetEventSelectors\", \n                        \"cloudtrail:GetTrailStatus\", \n                        \"cloudtrail:ListTags\", \n                        \"cloudwatch:Describe*\", \n                        \"codebuild:ListProjects\", \n                        \"codecommit:BatchGetRepositories\", \n                        \"codecommit:GetBranch\", \n                        \"codecommit:GetObjectIdentifier\", \n                        \"codecommit:GetRepository\", \n                        \"codecommit:List*\", \n                        \"codedeploy:Batch*\", \n                        \"codedeploy:Get*\", \n                        \"codedeploy:List*\", \n                        \"codepipeline:ListPipelines\", \n                        \"codestar:Describe*\", \n                        \"codestar:List*\", \n                        \"cognito-identity:ListIdentityPools\", \n                        \"cognito-idp:ListUserPools\", \n                        \"cognito-sync:Describe*\", \n                        \"cognito-sync:List*\", \n                        \"comprehend:Describe*\", \n                        \"comprehend:List*\", \n                        \"config:Deliver*\", \n                        \"config:Describe*\", \n                        \"config:Get*\", \n                        \"datapipeline:DescribeObjects\", \n                        \"datapipeline:DescribePipelines\", \n                        \"datapipeline:EvaluateExpression\", \n                        \"datapipeline:GetPipelineDefinition\", \n                        \"datapipeline:ListPipelines\", \n                        \"datapipeline:QueryObjects\", \n                        \"datapipeline:ValidatePipelineDefinition\", \n                        \"datasync:Describe*\", \n                        \"datasync:List*\", \n                        \"dax:Describe*\", \n                        \"dax:ListTags\", \n                        \"directconnect:Describe*\", \n                        \"dms:Describe*\", \n                        \"dms:ListTagsForResource\", \n                        \"ds:DescribeDirectories\", \n                        \"dynamodb:DescribeContinuousBackups\", \n                        \"dynamodb:DescribeGlobalTable\", \n                        \"dynamodb:DescribeTable\", \n                        \"dynamodb:DescribeTimeToLive\", \n                        \"dynamodb:ListBackups\", \n                        \"dynamodb:ListGlobalTables\", \n                        \"dynamodb:ListStreams\", \n                        \"dynamodb:ListTables\", \n                        \"ec2:Describe*\", \n                        \"ecr:DescribeRepositories\", \n                        \"ecr:GetRepositoryPolicy\", \n                        \"ecs:Describe*\", \n                        \"ecs:List*\", \n                        \"eks:DescribeCluster\", \n                        \"eks:ListClusters\", \n                        \"elasticache:Describe*\", \n                        \"elasticbeanstalk:Describe*\", \n                        \"elasticfilesystem:DescribeFileSystems\", \n                        \"elasticloadbalancing:Describe*\", \n                        \"elasticmapreduce:Describe*\", \n                        \"elasticmapreduce:ListClusters\", \n                        \"elasticmapreduce:ListInstances\", \n                        \"es:Describe*\", \n                        \"es:ListDomainNames\", \n                        \"events:DescribeEventBus\", \n                        \"events:ListRules\", \n                        \"firehose:Describe*\", \n                        \"firehose:List*\", \n                        \"fsx:Describe*\", \n                        \"fsx:List*\", \n                        \"gamelift:ListBuilds\", \n                        \"gamelift:ListFleets\", \n                        \"glacier:DescribeVault\", \n                        \"glacier:GetVaultAccessPolicy\", \n                        \"glacier:ListVaults\", \n                        \"globalaccelerator:Describe*\", \n                        \"globalaccelerator:List*\", \n                        \"greengrass:List*\", \n                        \"guardduty:Get*\", \n                        \"guardduty:List*\", \n                        \"iam:GenerateCredentialReport\", \n                        \"iam:Get*\", \n                        \"iam:List*\", \n                        \"iam:SimulateCustomPolicy\", \n                        \"iam:SimulatePrincipalPolicy\", \n                        \"iot:Describe*\", \n                        \"iot:List*\", \n                        \"kinesis:DescribeStream\", \n                        \"kinesis:ListStreams\", \n                        \"kinesis:ListTagsForStream\", \n                        \"kinesisanalytics:ListApplications\", \n                        \"kms:Describe*\", \n                        \"kms:List*\", \n                        \"lambda:GetAccountSettings\", \n                        \"lambda:GetPolicy\", \n                        \"lambda:List*\", \n                        \"license-manager:List*\", \n                        \"logs:Describe*\", \n                        \"logs:ListTagsLogGroup\", \n                        \"machinelearning:DescribeMLModels\", \n                        \"mediaconnect:Describe*\", \n                        \"mediaconnect:List*\", \n                        \"mediastore:GetContainerPolicy\", \n                        \"mediastore:ListContainers\", \n                        \"opsworks-cm:DescribeServers\", \n                        \"organizations:List*\", \n                        \"quicksight:Describe*\", \n                        \"quicksight:List*\", \n                        \"ram:List*\", \n                        \"rds:Describe*\", \n                        \"rds:DownloadDBLogFilePortion\", \n                        \"rds:ListTagsForResource\", \n                        \"redshift:Describe*\", \n                        \"rekognition:Describe*\", \n                        \"rekognition:List*\", \n                        \"robomaker:Describe*\", \n                        \"robomaker:List*\", \n                        \"route53:Get*\", \n                        \"route53:List*\", \n                        \"route53domains:GetDomainDetail\", \n                        \"route53domains:GetOperationDetail\", \n                        \"route53domains:ListDomains\", \n                        \"route53domains:ListOperations\", \n                        \"route53domains:ListTagsForDomain\", \n                        \"route53resolver:List*\", \n                        \"s3:ListAllMyBuckets\", \n                        \"sagemaker:Describe*\", \n                        \"sagemaker:List*\", \n                        \"sdb:DomainMetadata\", \n                        \"sdb:ListDomains\", \n                        \"securityhub:Get*\", \n                        \"securityhub:List*\", \n                        \"serverlessrepo:GetApplicationPolicy\", \n                        \"serverlessrepo:List*\", \n                        \"ses:GetIdentityDkimAttributes\", \n                        \"ses:GetIdentityVerificationAttributes\", \n                        \"ses:ListIdentities\", \n                        \"ses:ListVerifiedEmailAddresses\", \n                        \"shield:Describe*\", \n                        \"shield:List*\", \n                        \"snowball:ListClusters\", \n                        \"snowball:ListJobs\", \n                        \"sns:GetTopicAttributes\", \n                        \"sns:ListSubscriptionsByTopic\", \n                        \"sns:ListTopics\", \n                        \"sqs:GetQueueAttributes\", \n                        \"sqs:ListQueues\", \n                        \"ssm:Describe*\", \n                        \"ssm:ListDocuments\", \n                        \"states:ListStateMachines\", \n                        \"storagegateway:DescribeBandwidthRateLimit\", \n                        \"storagegateway:DescribeCache\", \n                        \"storagegateway:DescribeCachediSCSIVolumes\", \n                        \"storagegateway:DescribeGatewayInformation\", \n                        \"storagegateway:DescribeMaintenanceStartTime\", \n                        \"storagegateway:DescribeNFSFileShares\", \n                        \"storagegateway:DescribeSnapshotSchedule\", \n                        \"storagegateway:DescribeStorediSCSIVolumes\", \n                        \"storagegateway:DescribeTapeArchives\", \n                        \"storagegateway:DescribeTapeRecoveryPoints\", \n                        \"storagegateway:DescribeTapes\", \n                        \"storagegateway:DescribeUploadBuffer\", \n                        \"storagegateway:DescribeVTLDevices\", \n                        \"storagegateway:DescribeWorkingStorage\", \n                        \"storagegateway:List*\", \n                        \"tag:GetResources\", \n                        \"tag:GetTagKeys\", \n                        \"transfer:Describe*\", \n                        \"transfer:List*\", \n                        \"translate:List*\", \n                        \"trustedadvisor:Describe*\", \n                        \"waf:ListWebACLs\", \n                        \"waf-regional:ListWebACLs\", \n                        \"workspaces:Describe*\"\n                    ], \n                    \"Resource\": \"*\", \n                    \"Effect\": \"Allow\"\n                }\n            ]\n}",
+            "policyName": "MySecurityAudit",
+            "userName": "Level6"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2019-03-03T16:39:31Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "PutUserPolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "2.7.223.252",
+          "userAgent": "console.amazonaws.com",
+          "errorCode": "LimitExceededException",
+          "requestParameters": {
+            "policyDocument": "{\n            \"Version\": \"2012-10-17\", \n            \"Statement\": [\n                {\n                    \"Action\": [\n                        \"acm:Describe*\", \n                        \"acm:List*\", \n                        \"application-autoscaling:Describe*\", \n                        \"appmesh:Describe*\", \n                        \"appmesh:List*\", \n                        \"appsync:List*\", \n                        \"athena:List*\", \n                        \"autoscaling:Describe*\", \n                        \"batch:DescribeComputeEnvironments\", \n                        \"batch:DescribeJobDefinitions\", \n                        \"chime:List*\", \n                        \"cloud9:Describe*\", \n                        \"cloud9:ListEnvironments\", \n                        \"clouddirectory:ListDirectories\", \n                        \"cloudformation:DescribeStack*\", \n                        \"cloudformation:GetTemplate\", \n                        \"cloudformation:ListStack*\", \n                        \"cloudformation:GetStackPolicy\", \n                        \"cloudfront:Get*\", \n                        \"cloudfront:List*\", \n                        \"cloudhsm:ListHapgs\", \n                        \"cloudhsm:ListHsms\", \n                        \"cloudhsm:ListLunaClients\", \n                        \"cloudsearch:DescribeDomains\", \n                        \"cloudsearch:DescribeServiceAccessPolicies\", \n                        \"cloudtrail:DescribeTrails\", \n                        \"cloudtrail:GetEventSelectors\", \n                        \"cloudtrail:GetTrailStatus\", \n                        \"cloudtrail:ListTags\", \n                        \"cloudwatch:Describe*\", \n                        \"codebuild:ListProjects\", \n                        \"codecommit:BatchGetRepositories\", \n                        \"codecommit:GetBranch\", \n                        \"codecommit:GetObjectIdentifier\", \n                        \"codecommit:GetRepository\", \n                        \"codecommit:List*\", \n                        \"codedeploy:Batch*\", \n                        \"codedeploy:Get*\", \n                        \"codedeploy:List*\", \n                        \"codepipeline:ListPipelines\", \n                        \"codestar:Describe*\", \n                        \"codestar:List*\", \n                        \"cognito-identity:ListIdentityPools\", \n                        \"cognito-idp:ListUserPools\", \n                        \"cognito-sync:Describe*\", \n                        \"cognito-sync:List*\", \n                        \"comprehend:Describe*\", \n                        \"comprehend:List*\", \n                        \"config:Deliver*\", \n                        \"config:Describe*\", \n                        \"config:Get*\", \n                        \"datapipeline:DescribeObjects\", \n                        \"datapipeline:DescribePipelines\", \n                        \"datapipeline:EvaluateExpression\", \n                        \"datapipeline:GetPipelineDefinition\", \n                        \"datapipeline:ListPipelines\", \n                        \"datapipeline:QueryObjects\", \n                        \"datapipeline:ValidatePipelineDefinition\", \n                        \"datasync:Describe*\", \n                        \"datasync:List*\", \n                        \"dax:Describe*\", \n                        \"dax:ListTags\", \n                        \"directconnect:Describe*\", \n                        \"dms:Describe*\", \n                        \"dms:ListTagsForResource\", \n                        \"ds:DescribeDirectories\", \n                        \"dynamodb:DescribeContinuousBackups\", \n                        \"dynamodb:DescribeGlobalTable\", \n                        \"dynamodb:DescribeTable\", \n                        \"dynamodb:DescribeTimeToLive\", \n                        \"dynamodb:ListBackups\", \n                        \"dynamodb:ListGlobalTables\", \n                        \"dynamodb:ListStreams\", \n                        \"dynamodb:ListTables\", \n                        \"ec2:Describe*\", \n                        \"ecr:DescribeRepositories\", \n                        \"ecr:GetRepositoryPolicy\", \n                        \"ecs:Describe*\", \n                        \"ecs:List*\", \n                        \"eks:DescribeCluster\", \n                        \"eks:ListClusters\", \n                        \"elasticache:Describe*\", \n                        \"elasticbeanstalk:Describe*\", \n                        \"elasticfilesystem:DescribeFileSystems\", \n                        \"elasticloadbalancing:Describe*\", \n                        \"elasticmapreduce:Describe*\", \n                        \"elasticmapreduce:ListClusters\", \n                        \"elasticmapreduce:ListInstances\", \n                        \"es:Describe*\", \n                        \"es:ListDomainNames\", \n                        \"events:DescribeEventBus\", \n                        \"events:ListRules\", \n                        \"firehose:Describe*\", \n                        \"firehose:List*\", \n                        \"fsx:Describe*\", \n                        \"fsx:List*\", \n                        \"gamelift:ListBuilds\", \n                        \"gamelift:ListFleets\", \n                        \"glacier:DescribeVault\", \n                        \"glacier:GetVaultAccessPolicy\", \n                        \"glacier:ListVaults\", \n                        \"globalaccelerator:Describe*\", \n                        \"globalaccelerator:List*\", \n                        \"greengrass:List*\", \n                        \"guardduty:Get*\", \n                        \"guardduty:List*\", \n                        \"iam:GenerateCredentialReport\", \n                        \"iam:Get*\", \n                        \"iam:List*\", \n                        \"iam:SimulateCustomPolicy\", \n                        \"iam:SimulatePrincipalPolicy\", \n                        \"iot:Describe*\", \n                        \"iot:List*\", \n                        \"kinesis:DescribeStream\", \n                        \"kinesis:ListStreams\", \n                        \"kinesis:ListTagsForStream\", \n                        \"kinesisanalytics:ListApplications\", \n                        \"kms:Describe*\", \n                        \"kms:List*\", \n                        \"lambda:GetAccountSettings\", \n                        \"lambda:GetPolicy\", \n                        \"lambda:List*\", \n                        \"license-manager:List*\", \n                        \"logs:Describe*\", \n                        \"logs:ListTagsLogGroup\", \n                        \"machinelearning:DescribeMLModels\", \n                        \"mediaconnect:Describe*\", \n                        \"mediaconnect:List*\", \n                        \"mediastore:GetContainerPolicy\", \n                        \"mediastore:ListContainers\", \n                        \"opsworks-cm:DescribeServers\", \n                        \"organizations:List*\", \n                        \"quicksight:Describe*\", \n                        \"quicksight:List*\", \n                        \"ram:List*\", \n                        \"rds:Describe*\", \n                        \"rds:DownloadDBLogFilePortion\", \n                        \"rds:ListTagsForResource\", \n                        \"redshift:Describe*\", \n                        \"rekognition:Describe*\", \n                        \"rekognition:List*\", \n                        \"robomaker:Describe*\", \n                        \"robomaker:List*\", \n                        \"route53:Get*\", \n                        \"route53:List*\", \n                        \"route53domains:GetDomainDetail\", \n                        \"route53domains:GetOperationDetail\", \n                        \"route53domains:ListDomains\", \n                        \"route53domains:ListOperations\", \n                        \"route53domains:ListTagsForDomain\", \n                        \"route53resolver:List*\", \n                        \"s3:ListAllMyBuckets\", \n                        \"sagemaker:Describe*\", \n                        \"sagemaker:List*\", \n                        \"sdb:DomainMetadata\", \n                        \"sdb:ListDomains\", \n                        \"securityhub:Get*\", \n                        \"securityhub:List*\", \n                        \"serverlessrepo:GetApplicationPolicy\", \n                        \"serverlessrepo:List*\", \n                        \"ses:GetIdentityDkimAttributes\", \n                        \"ses:GetIdentityVerificationAttributes\", \n                        \"ses:ListIdentities\", \n                        \"ses:ListVerifiedEmailAddresses\", \n                        \"shield:Describe*\", \n                        \"shield:List*\", \n                        \"snowball:ListClusters\", \n                        \"snowball:ListJobs\", \n                        \"sns:GetTopicAttributes\", \n                        \"sns:ListSubscriptionsByTopic\", \n                        \"sns:ListTopics\", \n                        \"sqs:GetQueueAttributes\", \n                        \"sqs:ListQueues\", \n                        \"ssm:Describe*\", \n                        \"ssm:ListDocuments\", \n                        \"states:ListStateMachines\", \n                        \"storagegateway:DescribeBandwidthRateLimit\", \n                        \"storagegateway:DescribeCache\", \n                        \"storagegateway:DescribeCachediSCSIVolumes\", \n                        \"storagegateway:DescribeGatewayInformation\", \n                        \"storagegateway:DescribeMaintenanceStartTime\", \n                        \"storagegateway:DescribeNFSFileShares\", \n                        \"storagegateway:DescribeSnapshotSchedule\", \n                        \"storagegateway:DescribeStorediSCSIVolumes\", \n                        \"storagegateway:DescribeTapeArchives\", \n                        \"storagegateway:DescribeTapeRecoveryPoints\", \n                        \"storagegateway:DescribeTapes\", \n                        \"storagegateway:DescribeUploadBuffer\", \n                        \"storagegateway:DescribeVTLDevices\", \n                        \"storagegateway:DescribeWorkingStorage\", \n                        \"storagegateway:List*\", \n                        \"tag:GetResources\", \n                        \"tag:GetTagKeys\", \n                        \"transfer:Describe*\", \n                        \"transfer:List*\", \n                        \"translate:List*\", \n                        \"trustedadvisor:Describe*\", \n                        \"waf:ListWebACLs\", \n                        \"waf-regional:ListWebACLs\", \n                        \"workspaces:Describe*\"\n                    ], \n                    \"Resource\": \"*\", \n                    \"Effect\": \"Allow\"\n                }\n            ]\n}",
+            "policyName": "MySecurityAudit",
+            "userName": "Level6"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2019-08-03T21:09:47Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "PutUserPolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "202.255.156.38",
+          "userAgent": "aws-cli/1.16.199 Python/3.7.4 Darwin/18.6.0 botocore/1.12.189",
+          "errorCode": "AccessDenied",
+          "requestParameters": null,
+          "principal": "arn:aws:iam::811596193553:user/Level6"
+        }
+      ]
+    },
     "iam-key-quarantine-attached": {
+      "matches": 0,
+      "by_event_name": {},
+      "by_principal": {},
+      "by_error_code": {},
+      "samples": []
+    },
+    "lambda-playbook-modified": {
+      "matches": 0,
+      "by_event_name": {},
+      "by_principal": {},
+      "by_error_code": {},
+      "samples": []
+    },
+    "s3-account-public-access-block-changed": {
       "matches": 0,
       "by_event_name": {},
       "by_principal": {},

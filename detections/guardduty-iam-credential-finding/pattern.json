@@ -1,0 +1,27 @@
+{
+  "source": [
+    "aws.guardduty"
+  ],
+  "detail-type": [
+    "GuardDuty Finding"
+  ],
+  "detail": {
+    "type": [
+      {
+        "prefix": "CredentialAccess:IAMUser/"
+      },
+      {
+        "prefix": "UnauthorizedAccess:IAMUser/MaliciousIPCaller"
+      },
+      {
+        "prefix": "UnauthorizedAccess:IAMUser/TorIPCaller"
+      },
+      {
+        "prefix": "UnauthorizedAccess:IAMUser/ConsoleLoginSuccess"
+      },
+      {
+        "prefix": "UnauthorizedAccess:IAMUser/ResourceCredentialExfiltration"
+      }
+    ]
+  }
+}

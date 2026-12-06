@@ -7,4 +7,5 @@ The JSON files in this folder are CloudTrail records copied from Splunk attack_d
 The source path and line of each record are listed in manifest.yml.
 
 Changes made: one record per file, pretty-printed, and every `accessKeyId` value replaced with
-"REDACTED" so the secrets scan stays clean. Nothing else was changed.
+"REDACTED" so the secrets scan stays clean, and email addresses inside strings (e.g. SSO session
+names in ARNs) replaced with "redacted-email". Nothing else was changed.

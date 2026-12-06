@@ -23,7 +23,7 @@ Last updated: 2026-12-05 (branch poc, real-data replay + flaws.cloud false-posit
 
 ## Verified facts (with evidence)
 - `make verify-fast`: 95 passed, 40 skipped, exit 0 (docs/evidence/verify-fast-2026-12-05.txt)
-- `make fp-budget`: 1,939,207 flaws.cloud events, 157 matches (docs/evidence/flaws-fp-budget.json)
+- `make fp-budget`: 1,939,207 flaws.cloud events, 171 matches with 16 rules (docs/evidence/flaws-fp-budget.json)
 - Terraform (alerts topic + CMK, $30 budget, 10 EventBridge rules): fmt, validate, tflint, checkov pass (25 passed, 3 skipped per ADR-0007). Not planned, not deployed.
 
 ## Log (newest last, max 10)

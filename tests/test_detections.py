@@ -99,3 +99,13 @@ def test_no_rule_excludes_principals_by_a_loose_arn_prefix():
     # look-alike roles such as terraform-ci-backdoor.
     for r in RULES:
         assert not _loose_arn_exclusions(r.pattern), r.meta["id"]
+
+
+CLOUDTRAIL_RULES = [r for r in RULES if "AWS API Call via CloudTrail" in r.pattern.get("detail-type", [])]
+
+
+@pytest.mark.parametrize("rule", CLOUDTRAIL_RULES, ids=lambda r: r.meta["id"])
+def test_every_cloudtrail_rule_pins_its_event_source(rule):
+    # Issue #3: an eventName alone can collide across services; pin detail.eventSource as well.
+    sources = rule.pattern["detail"].get("eventSource")
+    assert sources and all(isinstance(s, str) and s.endswith(".amazonaws.com") for s in sources)

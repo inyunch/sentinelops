@@ -1,0 +1,12 @@
+id: s3-account-public-access-block-changed
+title: Account-level S3 Block Public Access changed or deleted outside Terraform
+severity: critical
+mitre:
+- T1562
+stratus: []
+response: alert-only
+nist_csf:
+- DE.CM-09
+status: poc
+# Issue #3: the account-level setting protects every bucket. CloudTrail logs these calls with
+# eventSource s3.amazonaws.com (seen in the flaws.cloud logs). Denied attempts (planned SCP) also alert.
