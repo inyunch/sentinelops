@@ -5,6 +5,7 @@ locals {
   function_name = "${var.name}-playbook-s3-public-access" # detections/lambda-playbook-modified watches this prefix
   evidence_arn  = "arn:aws:s3:::${aws_s3_bucket.evidence.bucket}"
   log_group_arn = "arn:aws:logs:${var.region}:${var.account_id}:log-group:/aws/lambda/${local.function_name}"
+  function_arn  = "arn:aws:lambda:${var.region}:${var.account_id}:function:${local.function_name}"
 }
 
 # ---------- Customer-managed key: evidence, logs, dead-letter queue, Lambda environment ----------
@@ -177,11 +178,23 @@ data "aws_iam_policy_document" "playbook" {
     sid       = "Logs"
     actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
     resources = ["${local.log_group_arn}:*"]
+    # Only calls made by the playbook function itself (Lambda sets this key; see ADR-0008).
+    condition {
+      test     = "ArnEquals"
+      variable = "lambda:SourceFunctionArn"
+      values   = [local.function_arn]
+    }
   }
   statement {
     sid       = "EvidenceObjects"
     actions   = ["s3:GetObject", "s3:PutObject", "s3:GetObjectTagging", "s3:PutObjectTagging"]
     resources = ["${local.evidence_arn}/evidence/s3-public-access/*"]
+    # Only calls made by the playbook function itself (Lambda sets this key; see ADR-0008).
+    condition {
+      test     = "ArnEquals"
+      variable = "lambda:SourceFunctionArn"
+      values   = [local.function_arn]
+    }
   }
   statement {
     # Any bucket can lose its Block Public Access, so the bucket ARN cannot be listed in advance (ADR-0008).
@@ -194,8 +207,15 @@ data "aws_iam_policy_document" "playbook" {
       variable = "s3:ResourceAccount"
       values   = [var.account_id]
     }
+    # Only calls made by the playbook function itself (Lambda sets this key; see ADR-0008).
+    condition {
+      test     = "ArnEquals"
+      variable = "lambda:SourceFunctionArn"
+      values   = [local.function_arn]
+    }
   }
   statement {
+    # No lambda:SourceFunctionArn here: Lambda's own KMS (environment) and SQS (DLQ) calls do not carry it.
     sid       = "PlaybookKey"
     actions   = ["kms:GenerateDataKey", "kms:Decrypt"]
     resources = [aws_kms_key.playbook.arn]

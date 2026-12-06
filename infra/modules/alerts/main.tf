@@ -17,12 +17,23 @@ data "aws_iam_policy_document" "key" {
     }
   }
   statement {
-    sid       = "PublishersUseKeyForSns"
+    # SNS docs: aws:SourceAccount/aws:SourceArn in the key policy are not supported for EventBridge to an
+    # encrypted topic, and would block every detection alert. The topic policy still limits sns:Publish.
+    sid       = "EventBridgeUsesKeyForSns"
     actions   = ["kms:GenerateDataKey*", "kms:Decrypt"]
     resources = ["*"]
     principals {
       type        = "Service"
-      identifiers = ["events.amazonaws.com", "budgets.amazonaws.com"]
+      identifiers = ["events.amazonaws.com"]
+    }
+  }
+  statement {
+    sid       = "BudgetsUsesKeyForSns"
+    actions   = ["kms:GenerateDataKey*", "kms:Decrypt"]
+    resources = ["*"]
+    principals {
+      type        = "Service"
+      identifiers = ["budgets.amazonaws.com"]
     }
     condition {
       test     = "StringEquals"

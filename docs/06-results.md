@@ -5,7 +5,7 @@ Evidence: `docs/evidence/verify-fast-2026-12-05.txt` (command `make verify-fast`
 | Requirement | Result | Evidence |
 |---|---|---|
 | AC1–AC2 rules + fixtures | 16 rules, 68 fixtures (36 positive, 32 negative), all pass the offline matcher; every rule has a NIST CSF 2.0 Detect/Respond ID; every CloudTrail rule pins its eventSource | test_detections.py |
-| AC3 TestEventPattern agreement | 40 tests **skipped**: moto does not implement it, and the AWS Emulator is not installed on this machine. Run against the emulator or a sandbox | run-with-aws-emulator.md |
+| AC3 TestEventPattern agreement | 68 tests **skipped**: moto does not implement it, and the AWS Emulator is not installed on this machine. Run against the emulator or a sandbox | run-with-aws-emulator.md |
 | AC4–AC8, AC6b S3 playbook | dry-run default, remediation, allowlist needs tag AND Terraform list, before-state evidence, idempotency, CMK evidence, resume after a failed remediation, events without an id rejected: pass | test_s3_playbook.py |
 | AC14 playbook provenance, malformed events, CMK required | wrong source/account/eventName, malformed detail, missing CMK: rejected, nothing changed, RejectedEvents logged: pass | test_s3_playbook.py |
 | AC15 playbook role = code | every S3 call granted, nothing extra, no wildcard action, evidence actions on the playbook prefix only: pass | test_playbook_iam.py |
@@ -14,9 +14,11 @@ Evidence: `docs/evidence/verify-fast-2026-12-05.txt` (command `make verify-fast`
 | AC11 SCP-denied StopLogging matches | pass | cloudtrail-logging-stopped/fixtures/positive_3.json |
 | AC12 labeled attack replay | 11 real Splunk samples match as labeled; read-only rule state checked | test_replay.py |
 | AC13 false-positive budget | 171 matches in 1,939,207 events (16 rules), all labeled; 1 false positive tuned | flaws-fp-budget.json, below |
-| Totals | 95 passed, 40 skipped, ruff clean, checkov 25/0/3, gitleaks: no leaks | verify-fast-2026-12-05.txt |
+| Totals | 160 passed, 68 skipped, ruff clean, checkov 104/0/13, tflint clean, gitleaks: no leaks | verify-fast-2026-12-05.txt |
 
 Found during the POC: the matcher did not match an object pattern against an array of objects (EBS snapshot share). Fixed in code; the positive fixture caught it.
+
+Third Codex round (2026-12-05, issues #2/#3 and the playbook Terraform): standard review no findings; adversarial IAM/Terraform pass 2 P1, both fixed test first: the playbook role's grants now require `lambda:SourceFunctionArn` (any Lambda given the role could otherwise skip the handler's checks), and the alert key no longer puts `aws:SourceAccount` on EventBridge (unsupported for EventBridge to encrypted SNS; every detection alert would have failed). `docs/evidence/codex-review-2026-12-05-round3.txt`.
 
 Second Codex review (2026-12-05, after the replay and false-positive budget): 0 P0, 0 P1; one P2 (inline admin policies), already in issue #3 (`docs/evidence/codex-review-2026-12-05-round2.txt`).
 

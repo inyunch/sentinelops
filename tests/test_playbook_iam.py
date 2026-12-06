@@ -2,6 +2,8 @@
 import re
 from pathlib import Path
 
+import pytest
+
 REPO = Path(__file__).resolve().parents[1]
 PLAYBOOK = REPO / "src" / "sentinelops" / "playbooks" / "s3_public_access.py"
 MODULE = REPO / "infra" / "modules" / "playbook_s3"
@@ -69,3 +71,32 @@ def test_bucket_actions_are_limited_to_this_account():
     stmt = re.search(r'sid\s*=\s*"TargetBuckets"(.*?)\n  }', tf(), re.S)
     assert stmt, "TargetBuckets statement missing"
     assert "s3:ResourceAccount" in stmt.group(1)
+
+
+def statement(sid: str) -> str:
+    m = re.search(rf'sid\s*=\s*"{sid}"(.*?)\n  }}', tf(), re.S)
+    assert m, f"{sid} statement missing"
+    return m.group(1)
+
+
+@pytest.mark.parametrize("sid", ["Logs", "EvidenceObjects", "TargetBuckets"])
+def test_role_grants_only_work_from_the_playbook_function(sid):
+    # Codex adversarial review (P1): any Lambda given this role could use its grants and skip the handler's
+    # provenance and allowlist checks. lambda:SourceFunctionArn binds them to the playbook function.
+    # (Not on PlaybookKey/DeadLetter: Lambda's own KMS and SQS calls do not carry this key.)
+    body = statement(sid)
+    assert "lambda:SourceFunctionArn" in body and "local.function_arn" in body
+
+
+ALERTS = REPO / "infra" / "modules" / "alerts" / "main.tf"
+
+
+def test_alert_key_lets_eventbridge_publish_without_source_conditions():
+    # Codex adversarial review (P1): SNS docs: aws:SourceAccount/aws:SourceArn in the KMS key policy are not
+    # supported for EventBridge-to-encrypted-topic, so detection alerts would fail to publish.
+    text = ALERTS.read_text()
+    eb = re.search(r'sid\s*=\s*"EventBridgeUsesKeyForSns"(.*?)\n  }', text, re.S)
+    assert eb, "EventBridgeUsesKeyForSns statement missing"
+    assert "events.amazonaws.com" in eb.group(1) and "condition" not in eb.group(1)
+    budgets = re.search(r'sid\s*=\s*"BudgetsUsesKeyForSns"(.*?)\n  }', text, re.S)
+    assert budgets and "aws:SourceAccount" in budgets.group(1)
