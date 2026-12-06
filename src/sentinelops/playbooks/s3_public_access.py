@@ -6,7 +6,12 @@ Safety properties (from docs/02-requirements.md):
   tagged sentinelops:allow-public=true AND named in ALLOWLISTED_BUCKETS (comma-separated, set by
   Terraform). Neither alone is enough, so nobody can exempt a bucket with a tag.
 - Evidence first: the before-state is written to the evidence bucket before any change.
-- Evidence is encrypted with the CMK in EVIDENCE_KMS_KEY_ID when set (always set in Terraform).
+- Evidence is encrypted with the CMK in EVIDENCE_KMS_KEY_ID. With DRY_RUN=false the playbook refuses
+  to run without it (issue #2); a dry run may fall back to the bucket's default encryption.
+- Provenance (issue #2): acts only on the event its EventBridge rule delivers (source aws.s3,
+  eventName DeleteBucketPublicAccessBlock) from EXPECTED_ACCOUNT_ID; anything else is rejected.
+- Rejections (bad provenance, malformed event, missing id or config) raise ValueError and print one
+  CloudWatch Embedded Metric Format line: metric SentinelOps/Playbooks RejectedEvents (issue #2).
 - Idempotent: one evidence object per (bucket, event id), tagged sentinelops:status=done only after the
   action succeeds. A repeat of a done event is a no-op; a repeat of an unfinished one resumes it.
 """
@@ -21,6 +26,8 @@ from botocore.exceptions import ClientError
 
 ALLOW_TAG = ("sentinelops:allow-public", "true")
 DONE_TAG = "sentinelops:status"
+EXPECTED_SOURCE = "aws.s3"
+EXPECTED_EVENT_NAMES = {"DeleteBucketPublicAccessBlock"}  # detections/s3-block-public-access-removed
 FULL_BLOCK = {
     "BlockPublicAcls": True,
     "IgnorePublicAcls": True,
@@ -29,9 +36,23 @@ FULL_BLOCK = {
 }
 
 
+def _check_provenance(event: dict) -> None:
+    expected_account = os.environ.get("EXPECTED_ACCOUNT_ID")
+    if not expected_account:
+        raise ValueError("EXPECTED_ACCOUNT_ID is not set; refusing to act")
+    detail = event.get("detail")
+    name = detail.get("eventName") if isinstance(detail, dict) else None
+    if event.get("source") != EXPECTED_SOURCE or name not in EXPECTED_EVENT_NAMES:
+        raise ValueError(f"provenance: unexpected source/eventName {event.get('source')!r}/{name!r}")
+    if event.get("account") != expected_account:
+        raise ValueError(f"provenance: event from account {event.get('account')!r}, expected {expected_account}")
+
+
 def _bucket_from_event(event: dict) -> str:
-    detail = event.get("detail", {})
-    rp = detail.get("requestParameters") or {}
+    detail = event.get("detail")
+    rp = detail.get("requestParameters") if isinstance(detail, dict) else None
+    if not isinstance(rp, dict):
+        raise ValueError("malformed event: detail.requestParameters is not an object")
     name = rp.get("bucketName")
     if not name:
         raise ValueError("event has no detail.requestParameters.bucketName")
@@ -60,10 +81,38 @@ def _allowlist() -> set[str]:
     return {b.strip() for b in os.environ.get("ALLOWLISTED_BUCKETS", "").split(",") if b.strip()}
 
 
+def _log_rejection(event, reason: str) -> None:
+    """One EMF log line: CloudWatch turns it into the RejectedEvents metric, no PutMetricData permission."""
+    print(json.dumps({
+        "_aws": {
+            "Timestamp": int(datetime.now(UTC).timestamp() * 1000),
+            "CloudWatchMetrics": [{"Namespace": "SentinelOps/Playbooks", "Dimensions": [["Playbook"]],
+                                   "Metrics": [{"Name": "RejectedEvents", "Unit": "Count"}]}],
+        },
+        "Playbook": "s3-public-access",
+        "RejectedEvents": 1,
+        "event_id": event.get("id") if isinstance(event, dict) else None,
+        "reason": reason,
+    }))
+
+
 def handler(event: dict, context=None, s3=None) -> dict:
+    try:
+        if not isinstance(event, dict):
+            raise ValueError("malformed event: not an object")
+        return _handle(event, s3)
+    except ValueError as e:
+        _log_rejection(event, str(e))
+        raise
+
+
+def _handle(event: dict, s3) -> dict:
     s3 = s3 or boto3.client("s3")
     evidence_bucket = os.environ["EVIDENCE_BUCKET"]
     dry_run = os.environ.get("DRY_RUN", "true").lower() != "false"
+    if not dry_run and not os.environ.get("EVIDENCE_KMS_KEY_ID"):
+        raise ValueError("EVIDENCE_KMS_KEY_ID is not set; refusing to act without the evidence CMK")
+    _check_provenance(event)
     bucket = _bucket_from_event(event)
     event_id = event.get("id")
     if not event_id:

@@ -19,3 +19,5 @@ __pycache__/
 # Data
 data/
 *.pkl
+# Terraform build artefacts (Lambda zips)
+**/.build/

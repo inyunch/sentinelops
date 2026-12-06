@@ -5,6 +5,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.0"
     }
+    archive = {
+      source  = "hashicorp/archive"
+      version = "~> 2.7"
+    }
   }
   # Partial config: pass the state bucket at init, e.g.
   #   terraform init -backend-config="bucket=<state bucket>"

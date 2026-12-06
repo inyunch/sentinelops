@@ -33,3 +33,16 @@ module "detections" {
   sns_topic_arn  = module.alerts.topic_arn
   tags           = local.common_tags
 }
+
+module "playbook_s3" {
+  source              = "../../modules/playbook_s3"
+  name                = local.name
+  account_id          = data.aws_caller_identity.current.account_id
+  region              = "us-east-1"
+  rule_name           = module.detections.rule_names["s3-block-public-access-removed"]
+  rule_arn            = module.detections.rule_arns["s3-block-public-access-removed"]
+  source_file         = "${path.root}/../../../src/sentinelops/playbooks/s3_public_access.py"
+  dry_run             = var.playbook_dry_run
+  allowlisted_buckets = var.allowlisted_buckets
+  tags                = local.common_tags
+}

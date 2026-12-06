@@ -7,10 +7,19 @@ from sentinelops.playbooks import s3_public_access as pb
 
 EVIDENCE = "sentinelops-evidence-test"
 TARGET = "demo-data"
+ACCOUNT = "123456789012"  # moto's account; Terraform sets EXPECTED_ACCOUNT_ID to the real one
 
 
-def event(bucket=TARGET, eid="evt-1"):
-    return {"id": eid, "detail": {"requestParameters": {"bucketName": bucket}}}
+# Issue #2: the helper now builds the full EventBridge envelope the rule delivers (source, account,
+# eventName), because the playbook checks provenance. Input shape only; no assertion changed.
+def event(bucket=TARGET, eid="evt-1", **over):
+    ev = {
+        "id": eid, "source": "aws.s3", "detail-type": "AWS API Call via CloudTrail", "account": ACCOUNT,
+        "detail": {"eventSource": "s3.amazonaws.com", "eventName": "DeleteBucketPublicAccessBlock",
+                   "requestParameters": {"bucketName": bucket}},
+    }
+    ev.update(over)
+    return ev
 
 
 @pytest.fixture
@@ -19,7 +28,9 @@ def s3(aws, monkeypatch):
     for b in (EVIDENCE, TARGET):
         c.create_bucket(Bucket=b)
     monkeypatch.setenv("EVIDENCE_BUCKET", EVIDENCE)
-    monkeypatch.delenv("EVIDENCE_KMS_KEY_ID", raising=False)
+    monkeypatch.setenv("EXPECTED_ACCOUNT_ID", ACCOUNT)
+    # Issue #2: acting requires the CMK, as in Terraform; tests that need it absent remove it.
+    monkeypatch.setenv("EVIDENCE_KMS_KEY_ID", boto3.client("kms").create_key()["KeyMetadata"]["KeyId"])
     return c
 
 
@@ -112,7 +123,8 @@ def test_already_blocked_bucket_needs_no_change(s3, monkeypatch):
 
 def test_event_without_bucket_is_rejected(s3):
     with pytest.raises(ValueError):
-        pb.handler({"id": "x", "detail": {}}, s3=s3)
+        detail = {"eventSource": "s3.amazonaws.com", "eventName": "DeleteBucketPublicAccessBlock"}
+        pb.handler(event(detail=detail), s3=s3)
 
 
 def test_evidence_uses_cmk_when_configured(s3, monkeypatch):
@@ -157,5 +169,73 @@ def test_event_without_id_is_rejected(s3, monkeypatch):
     # Codex adversarial review: events without an id all shared the key "no-id" and suppressed each other.
     monkeypatch.setenv("DRY_RUN", "false")
     with pytest.raises(ValueError, match="id"):
-        pb.handler({"detail": {"requestParameters": {"bucketName": TARGET}}}, s3=s3)
+        pb.handler({k: v for k, v in event().items() if k != "id"}, s3=s3)
     assert no_block(s3) and "Contents" not in s3.list_objects_v2(Bucket=EVIDENCE)
+
+
+def nothing_changed(s3):
+    return no_block(s3) and "Contents" not in s3.list_objects_v2(Bucket=EVIDENCE)
+
+
+@pytest.mark.parametrize("bad", [
+    {"source": "aws.ec2"},
+    {"account": "999999999999"},
+    {"detail": {"eventSource": "s3.amazonaws.com", "eventName": "PutBucketTagging",
+                "requestParameters": {"bucketName": TARGET}}},
+], ids=["wrong-source", "other-account", "wrong-event-name"])
+def test_event_with_wrong_provenance_is_rejected(s3, monkeypatch, bad):
+    # Issue #2: act only on the event the rule delivers, from the expected account.
+    monkeypatch.setenv("DRY_RUN", "false")
+    with pytest.raises(ValueError, match="provenance"):
+        pb.handler(event(**bad), s3=s3)
+    assert nothing_changed(s3)
+
+
+def test_missing_expected_account_refuses_to_act(s3, monkeypatch):
+    monkeypatch.setenv("DRY_RUN", "false")
+    monkeypatch.delenv("EXPECTED_ACCOUNT_ID")
+    with pytest.raises(ValueError, match="EXPECTED_ACCOUNT_ID"):
+        pb.handler(event(), s3=s3)
+    assert nothing_changed(s3)
+
+
+def emf_lines(capsys):
+    return [json.loads(line) for line in capsys.readouterr().out.splitlines() if line.startswith("{")]
+
+
+@pytest.mark.parametrize("detail", [
+    "not-a-dict",
+    {"eventSource": "s3.amazonaws.com", "eventName": "DeleteBucketPublicAccessBlock", "requestParameters": ["x"]},
+], ids=["detail-string", "requestParameters-list"])
+def test_malformed_event_is_an_observable_failure(s3, monkeypatch, capsys, detail):
+    # Issue #2: a malformed event raised AttributeError; it must be a ValueError plus a log line and metric.
+    monkeypatch.setenv("DRY_RUN", "false")
+    with pytest.raises(ValueError):
+        pb.handler(event(detail=detail), s3=s3)
+    logs = emf_lines(capsys)
+    assert logs and logs[-1]["RejectedEvents"] == 1
+    assert logs[-1]["_aws"]["CloudWatchMetrics"][0]["Metrics"] == [{"Name": "RejectedEvents", "Unit": "Count"}]
+    assert logs[-1]["event_id"] == "evt-1" and logs[-1]["reason"]
+    assert nothing_changed(s3)
+
+
+def test_provenance_rejection_is_also_logged_as_a_metric(s3, monkeypatch, capsys):
+    monkeypatch.setenv("DRY_RUN", "false")
+    with pytest.raises(ValueError):
+        pb.handler(event(account="999999999999"), s3=s3)
+    assert "provenance" in emf_lines(capsys)[-1]["reason"]
+
+
+def test_acting_without_the_cmk_is_refused(s3, monkeypatch):
+    # Issue #2: with DRY_RUN=false, no silent fallback to default encryption for evidence.
+    monkeypatch.setenv("DRY_RUN", "false")
+    monkeypatch.delenv("EVIDENCE_KMS_KEY_ID")
+    with pytest.raises(ValueError, match="EVIDENCE_KMS_KEY_ID"):
+        pb.handler(event(), s3=s3)
+    assert nothing_changed(s3)
+
+
+def test_dry_run_without_the_cmk_still_records_the_plan(s3, monkeypatch):
+    monkeypatch.delenv("DRY_RUN", raising=False)
+    monkeypatch.delenv("EVIDENCE_KMS_KEY_ID")
+    assert pb.handler(event(), s3=s3)["action"] == "planned"
