@@ -13,7 +13,7 @@ Last updated: 2026-12-05 (branch poc, real-data replay + flaws.cloud false-posit
 ## Next (ordered, smallest first)
 1. `terraform plan` for infra/envs/sandbox: needs sandbox credentials and a state bucket (`terraform init -backend-config="bucket=..."`). Not run yet.
 2. Phase 2 trail must log read events, or ec2-password-data-requested never fires (readonly_events rule state is set).
-3. Install the AWS Emulator and run the 39 TestEventPattern checks (docs/run-with-aws-emulator.md).
+3. Install the AWS Emulator and run the 40 TestEventPattern checks (docs/run-with-aws-emulator.md).
 4. Well-Architected review once Terraform exists.
 
 ## Blockers / decisions needed from the owner
@@ -22,7 +22,7 @@ Last updated: 2026-12-05 (branch poc, real-data replay + flaws.cloud false-posit
 - Confirm: iam-backdoor-role-trust keeps alerting on manual service-role creation (labeled expected noise, not tuned; issue #3).
 
 ## Verified facts (with evidence)
-- `make verify-fast`: see latest PR #1 comment and docs/evidence/verify-fast-2026-12-05.txt
+- `make verify-fast`: 95 passed, 40 skipped, exit 0 (docs/evidence/verify-fast-2026-12-05.txt)
 - `make fp-budget`: 1,939,207 flaws.cloud events, 157 matches (docs/evidence/flaws-fp-budget.json)
 - Terraform (alerts topic + CMK, $30 budget, 10 EventBridge rules): fmt, validate, tflint, checkov pass (25 passed, 3 skipped per ADR-0007). Not planned, not deployed.
 

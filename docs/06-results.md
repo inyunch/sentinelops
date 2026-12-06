@@ -1,18 +1,22 @@
 # SentinelOps — Results (POC)
 
-Evidence: `docs/evidence/verify-fast-2026-12-05.txt` (command `make setup && . .venv/Scripts/activate && make verify-fast`, moto backend, Windows Git Bash, Python 3.12.10, 2026-12-05). Earlier POC run: `docs/evidence/poc-verify-fast.txt`.
+Evidence: `docs/evidence/verify-fast-2026-12-05.txt` (command `make verify-fast`, moto backend, Windows Git Bash, Python 3.12.10, 2026-12-05). Earlier POC run: `docs/evidence/poc-verify-fast.txt`.
 
 | Requirement | Result | Evidence |
 |---|---|---|
-| AC1–AC2 rules + fixtures | 10 rules, 39 fixtures (23 positive, 16 negative), all pass the offline matcher; every rule has a NIST CSF 2.0 Detect/Respond ID | test_detections.py |
-| AC3 TestEventPattern agreement | 39 tests **skipped**: moto does not implement it, and the AWS Emulator is not installed on this machine. Run against the emulator or a sandbox | run-with-aws-emulator.md |
+| AC1–AC2 rules + fixtures | 10 rules, 40 fixtures (23 positive, 17 negative), all pass the offline matcher; every rule has a NIST CSF 2.0 Detect/Respond ID | test_detections.py |
+| AC3 TestEventPattern agreement | 40 tests **skipped**: moto does not implement it, and the AWS Emulator is not installed on this machine. Run against the emulator or a sandbox | run-with-aws-emulator.md |
 | AC4–AC8, AC6b S3 playbook | dry-run default, remediation, allowlist needs tag AND Terraform list, before-state evidence, idempotency, CMK evidence, resume after a failed remediation, events without an id rejected: pass | test_s3_playbook.py |
 | AC9 unsupported operator raises | pass | test_detections.py |
 | AC10 attack set (D10) | 10 items defined; 9 map to rules that list them, 1 documented gap; all three playbooks exercised: pass | test_coverage.py |
 | AC11 SCP-denied StopLogging matches | pass | cloudtrail-logging-stopped/fixtures/positive_3.json |
-| Totals | 62 passed, 39 skipped, ruff clean, gitleaks: no leaks | verify-fast-2026-12-05.txt |
+| AC12 labeled attack replay | 11 real Splunk samples match as labeled; read-only rule state checked | test_replay.py |
+| AC13 false-positive budget | 157 matches in 1,939,207 events, all labeled; 1 false positive tuned | flaws-fp-budget.json, below |
+| Totals | 95 passed, 40 skipped, ruff clean, checkov 25/0/3, gitleaks: no leaks | verify-fast-2026-12-05.txt |
 
 Found during the POC: the matcher did not match an object pattern against an array of objects (EBS snapshot share). Fixed in code; the positive fixture caught it.
+
+Second Codex review (2026-12-05, after the replay and false-positive budget): 0 P0, 0 P1; one P2 (inline admin policies), already in issue #3 (`docs/evidence/codex-review-2026-12-05-round2.txt`).
 
 Found in review (2026-12-05, Codex): look-alike CI roles evaded two rules, a failed remediation was later reported as handled, and five rules missed equivalent API calls. Each fix has a fixture or test that failed first (see the PR #1 comment).
 
