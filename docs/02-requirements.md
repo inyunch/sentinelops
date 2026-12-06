@@ -26,6 +26,7 @@ Status: draft. Every former **[default]** is now decided: see the decision table
 - FR9 An offline matcher operator the code does not support fails loudly, never silently matches.
 - FR10 `detections/coverage.yml` defines the attack set (D10): 8 Stratus techniques + 2 synthetic events, target 9 detected. Each item names a rule that lists it, or is marked as an expected gap with a reason.
 - FR11 Response levels (D8): S3 public access is auto-remediated; leaked keys (deny policy + tag) and compromised EC2 (snapshot, then two-step isolation) are contained automatically and wait for human approval before anything destructive. All other rules alert only.
+- FR12 Rules are replayed against real data: labeled attack CloudTrail (Splunk attack_data, `tests/replay/`) and real-world noise (flaws.cloud, `make fp-budget`). A rule that must see a read-only call sets `readonly_events: true`, which deploys it in state `ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS`.
 
 ## Acceptance criteria
 - AC1 (FR2) Given a rule folder without negative fixtures or without `nist_csf`, when tests run, then CI fails.
@@ -40,6 +41,8 @@ Status: draft. Every former **[default]** is now decided: see the decision table
 - AC9 (FR9) Given a `cidr` operator, then the matcher raises ValueError.
 - AC10 (FR10) Given `coverage.yml`, then the set equals D10, every non-gap item maps to a rule that lists it, each of the three playbooks is exercised, and gaps leave room for the target.
 - AC11 (FR3) Given a `StopLogging` call denied by the SCP (errorCode AccessDenied), then `cloudtrail-logging-stopped` matches it.
+- AC12 (FR12) Given each labeled Splunk sample in `tests/replay/splunk/manifest.yml`, then its rule matches it exactly as labeled, and a rule whose sample is read-only sets `readonly_events: true`.
+- AC13 (FR12) Given the flaws.cloud logs, when `make fp-budget` runs, then every match is labeled in 06-results as attack activity, expected noise or false positive, and each false positive is tuned test-first or has a written reason.
 
 ## SLIs / SLOs (phase 2, measured in a sandbox; the POC cannot measure these)
 | SLI | SLO (D10) | Error budget |

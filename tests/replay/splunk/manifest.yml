@@ -49,4 +49,4 @@ samples:
     expected: true
 # No public Splunk sample (checked 2026-12-05): s3-block-public-access-removed, iam-admin-policy-attached,
 # iam-key-quarantine-attached, ec2-instance-credentials-exfiltrated (a GuardDuty finding, not CloudTrail).
-# T1537/aws_ami_shared_public (ModifyImageAttribute) has no rule: an AMI-sharing gap, see issue #3.
+# T1537/aws_ami_shared_public (ModifyImageAttribute) has no rule: AMI-sharing gap, added to issue #3.

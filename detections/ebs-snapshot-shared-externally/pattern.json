@@ -15,7 +15,9 @@
           "items": {
             "userId": [
               {
-                "exists": true
+                "anything-but": [
+                  "111122223333"
+                ]
               }
             ]
           }

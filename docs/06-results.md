@@ -16,5 +16,40 @@ Found during the POC: the matcher did not match an object pattern against an arr
 
 Found in review (2026-12-05, Codex): look-alike CI roles evaded two rules, a failed remediation was later reported as handled, and five rules missed equivalent API calls. Each fix has a fixture or test that failed first (see the PR #1 comment).
 
+## Labeled attack replay (Splunk attack_data)
+Evidence: `tests/test_replay.py`, samples and source paths in `tests/replay/splunk/manifest.yml` (Apache-2.0, see ATTRIBUTION). Each real CloudTrail record is wrapped as EventBridge delivers it (`sentinelops.cloudtrail.to_eventbridge`) and run through the rule's pattern.
+
+| Rule | Real attack samples | Result |
+|---|---|---|
+| s3-bucket-policy-changed | 2 × PutBucketAcl (AllUsers, AuthenticatedUsers), T1530 | both fire |
+| cloudtrail-logging-stopped | StopLogging, DeleteTrail, UpdateTrail, T1562.008 | all fire |
+| ebs-snapshot-shared-externally | snapshot shared with another account, T1537 | fires |
+| ebs-snapshot-made-public | snapshot made public (fires); public grant removed (does not fire), T1537 | as labeled |
+| ec2-password-data-requested | GetPasswordData, T1552 | fires (see below) |
+| iam-backdoor-role-trust | CreateRole trusting another account, and `"AWS": "*"`, T1098.003 | both fire |
+
+No pattern missed a real event. The replay did find a deployment bug: `GetPasswordData` is read-only, and EventBridge delivers read-only CloudTrail events only to a rule in state `ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS` ([AWS docs](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-service-event-cloudtrail-management.html)). The Terraform set every rule to `ENABLED`, so this rule would never have fired. Fixed: `readonly_events: true` in rule.yml sets that state (test first). The trail must also log read events (phase 2 trail config).
+No public sample exists for s3-block-public-access-removed, iam-admin-policy-attached, iam-key-quarantine-attached or ec2-instance-credentials-exfiltrated (a GuardDuty finding). Splunk's public-AMI sample has no rule (added to issue #3).
+
+## False-positive budget on real-world noise (flaws.cloud)
+Evidence: `docs/evidence/flaws-fp-budget.json` (command `make fp-budget`, 2026-12-05; archive sha256 `f26c2b8d…a96aa`; 20 chunks, **1,939,207 events**, 2017–2020; account id substituted into patterns as Terraform does). First run before tuning: `flaws-fp-budget-before-tuning.json`.
+flaws.cloud is a public attack-training site, so its logs are mostly attackers. Labels come from reading the samples and the principal of every match: `backup`, `Level6` and the `flaws` instance role use credentials the game leaks on purpose (players attacking); `root` and `piper` are the owner building the site.
+
+| Rule | Matches | True attack activity | Expected noise | False positive |
+|---|---|---|---|---|
+| s3-bucket-policy-changed | 48 | 19 (players) | 29 (owner making the level buckets public, log-bucket ACLs) | 0 |
+| ec2-password-data-requested | 41 | 41 (all denied) | 0 | 0 |
+| ebs-snapshot-shared-externally | 27 (was 28) | 27 (all denied or invalid) | 0 | **1, tuned out**: share with the account's own id |
+| iam-backdoor-role-trust | 19 | 11 (all denied) | 8 (owner creating service and audit roles) | 0, see note |
+| ebs-snapshot-made-public | 17 | 14 (all denied) | 3 (owner making the level 4 snapshot public) | 0 |
+| cloudtrail-logging-stopped | 4 | 3 (all denied) | 1 (owner deleting a trail) | 0 |
+| iam-admin-policy-attached | 1 | 0 | 1 (owner giving admin to a user) | 0 |
+| s3-block-public-access-removed, iam-key-quarantine-attached | 0 | – | – | – |
+| ec2-instance-credentials-exfiltrated | n/a | GuardDuty finding, not in CloudTrail | – | – |
+
+Total: 157 alerts in 1.94M events (2017–2020): 115 attack activity, 42 expected noise, 0 false positives after tuning. "Expected noise" is owner admin work that the rule describes correctly; in SentinelOps the same changes come from `terraform-ci`, which the rules exclude, so a manual one is worth an alert (no click-ops).
+Tuned, test first: `ebs-snapshot-shared-externally` now ignores shares with the account itself (`detections/ebs-snapshot-shared-externally/fixtures/negative_3.json`).
+Not tuned, with reason (issue #3): `iam-backdoor-role-trust` also fires on roles that trust only a service (EC2, Lambda). That is a manual role change, which breaks the no-click-ops rule.
+
 ## Not measured (needs a sandbox account, phase 2)
 Detection coverage of the attack set, MTTD, MTTR, cost, and IAM/SCP enforcement: TBD (not measured).
