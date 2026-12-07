@@ -17,5 +17,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 # Data
-data/raw/
+data/
 *.pkl
+# Terraform build artefacts (Lambda zips)
+**/.build/

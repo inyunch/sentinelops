@@ -1,0 +1,31 @@
+# Decision 10 (docs/01-prfaq.md): the attack set that defines "detection coverage".
+# Phase 2 runs it in the sandbox and reports detected / total, MTTD and MTTR in docs/06-results.md.
+# Change 2026-12-05: aws.exfiltration.s3-backdoor-bucket-policy grants one external account, which
+# S3 Block Public Access does not treat as public, so it cannot exercise the S3 playbook. It is now
+# detection-only, and the S3 playbook keeps its own synthetic event (10 items, target 9).
+target_detected: 9
+items:
+  - synthetic: DeleteBucketPublicAccessBlock on a test bucket (scripted in the sandbox)
+    rule: s3-block-public-access-removed
+  - synthetic: CloudTrail event where AWS attaches AWSCompromisedKeyQuarantine* (never a real leaked key)
+    rule: iam-key-quarantine-attached
+  - stratus: aws.credential-access.ec2-steal-instance-credentials
+    rule: ec2-instance-credentials-exfiltrated
+  - stratus: aws.exfiltration.s3-backdoor-bucket-policy
+    rule: s3-bucket-policy-changed
+  - stratus: aws.defense-evasion.cloudtrail-stop
+    rule: cloudtrail-logging-stopped
+  - stratus: aws.persistence.iam-create-admin-user
+    rule: iam-admin-policy-attached
+  - stratus: aws.persistence.iam-backdoor-role
+    rule: iam-backdoor-role-trust
+  - stratus: aws.exfiltration.ec2-share-ebs-snapshot
+    rule: ebs-snapshot-shared-externally
+  - stratus: aws.credential-access.ec2-get-password-data
+    rule: ec2-password-data-requested
+  - stratus: aws.discovery.ec2-enumerate-from-instance
+    expected: gap
+    reason: >-
+      Enumeration is many ordinary Describe* calls; spotting it needs a threshold rule, which
+      EventBridge cannot express (out of scope for v1, see 01-prfaq.md). Counted as the one allowed miss
+      unless GuardDuty raises a finding during the run.

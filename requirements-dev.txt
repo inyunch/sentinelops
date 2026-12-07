@@ -1,0 +1,5 @@
+boto3>=1.35
+moto[s3,kms,events]>=5.0
+pytest>=8
+pyyaml>=6
+ruff>=0.6

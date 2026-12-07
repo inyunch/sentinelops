@@ -1,0 +1,13 @@
+id: iam-inline-policy-put
+title: Inline IAM policy put on a user, group or role outside Terraform
+severity: high
+mitre:
+- T1098
+stratus: []
+response: alert-only
+nist_csf:
+- DE.CM-03
+status: poc
+# Issue #3: EventBridge cannot parse the policy document string, so any inline policy put outside
+# terraform-ci alerts (all IAM comes from Terraform: a manual one is click-ops). Covers admin grants that
+# iam-admin-policy-attached cannot see.

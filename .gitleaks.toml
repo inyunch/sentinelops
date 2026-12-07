@@ -1,0 +1,7 @@
+# Extend the default rules; allow only AWS documentation-style example keys used in test fixtures.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake example access key IDs in fixtures and tests (AKIA/ASIA + EXAMPLE)"
+regexes = ['''(AKIA|ASIA)EXAMPLE[A-Z0-9]*''']

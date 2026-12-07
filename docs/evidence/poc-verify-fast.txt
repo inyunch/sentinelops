@@ -1,0 +1,7 @@
+# date=2026-12-05T19:32Z  cmd: make verify-fast  (python 3.13.18, moto backend)
+lint: no Terraform yet, skipped
+All checks passed!
+...............ssssssssssssss.........                                   [100%]
+24 passed, 14 skipped in 0.97s
+checkov: no Terraform yet, skipped
+gitleaks: not installed, skipped

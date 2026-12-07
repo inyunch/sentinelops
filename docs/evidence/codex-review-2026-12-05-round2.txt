@@ -1,0 +1,9 @@
+$ codex review --base main   # 2026-12-05, branch poc at 30b7194 (codex-cli 0.167.0). Final verdict only; the full log is mostly file reads.
+  When an attacker grants administrator permissions with `PutUserPolicy`, `PutGroupPolicy`, or `PutRolePolicy`, this rule does not match because it only watches `Attach*Policy` events. Those calls can create the same privilege escalation without attaching the managed `AdministratorAccess` policy, so the rule's administrator-policy detection misses a meaningful path.
+The new administrator-policy detection misses inline-policy API calls that can grant the same administrative privileges. Other reviewed changes did not reveal a definite additional issue.
+
+Review comment:
+
+- [P2] Detect inline IAM admin policies — C:\Repo\Github\sentinelops\detections\iam-admin-policy-attached\pattern.json:8-14
+  When an attacker grants administrator permissions with `PutUserPolicy`, `PutGroupPolicy`, or `PutRolePolicy`, this rule does not match because it only watches `Attach*Policy` events. Those calls can create the same privilege escalation without attaching the managed `AdministratorAccess` policy, so the rule's administrator-policy detection misses a meaningful path.
+exit=0

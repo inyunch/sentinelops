@@ -1,0 +1,11 @@
+id: ec2-ami-shared-externally
+title: AMI shared with another AWS account
+severity: medium
+mitre:
+- T1537
+stratus: []
+response: alert-only
+nist_csf:
+- DE.CM-03
+status: poc
+# Issue #3 (found by the Splunk attack_data replay). Shares with the account itself do not alert.

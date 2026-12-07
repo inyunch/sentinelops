@@ -1,0 +1,11 @@
+id: ebs-snapshot-made-public
+title: EBS snapshot made public (create volume permission granted to all)
+severity: critical
+mitre:
+- T1537
+stratus:
+- aws.exfiltration.ec2-share-ebs-snapshot
+response: alert-only
+status: poc
+nist_csf:
+- DE.CM-09

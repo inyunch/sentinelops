@@ -1,0 +1,13 @@
+id: cloudtrail-logging-stopped
+title: CloudTrail logging stopped, deleted or reconfigured (including denied attempts)
+severity: high
+mitre:
+- T1562.008
+stratus:
+- aws.defense-evasion.cloudtrail-stop
+- aws.defense-evasion.cloudtrail-delete
+- aws.defense-evasion.cloudtrail-event-selectors
+response: alert-only
+status: poc
+nist_csf:
+- DE.CM-09

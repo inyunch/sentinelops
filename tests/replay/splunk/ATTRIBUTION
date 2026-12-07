@@ -1,0 +1,11 @@
+The JSON files in this folder are CloudTrail records copied from Splunk attack_data:
+  https://github.com/splunk/attack_data
+  Commit 282ddc739c551822584515f10fc7849d1f736bba (master, 2026-12-01)
+  Copyright Splunk Inc. Licensed under the Apache License, Version 2.0:
+  https://www.apache.org/licenses/LICENSE-2.0
+
+The source path and line of each record are listed in manifest.yml.
+
+Changes made: one record per file, pretty-printed, and every `accessKeyId` value replaced with
+"REDACTED" so the secrets scan stays clean, and email addresses inside strings (e.g. SSO session
+names in ARNs) replaced with "redacted-email". Nothing else was changed.

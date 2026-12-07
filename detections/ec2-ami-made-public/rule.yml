@@ -1,0 +1,11 @@
+id: ec2-ami-made-public
+title: AMI made public
+severity: critical
+mitre:
+- T1537
+stratus: []
+response: alert-only
+nist_csf:
+- DE.CM-03
+status: poc
+# Issue #3 (found by the Splunk attack_data replay, T1537/aws_ami_shared_public).

@@ -1,0 +1,12 @@
+id: s3-bucket-policy-changed
+title: S3 bucket policy, ACL or access point policy changed outside Terraform (possible
+  backdoor)
+severity: medium
+mitre:
+- T1530
+stratus:
+- aws.exfiltration.s3-backdoor-bucket-policy
+response: alert-only
+nist_csf:
+- DE.CM-09
+status: poc

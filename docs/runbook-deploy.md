@@ -1,0 +1,185 @@
+# Runbook: deploy to the sandbox once, measure, tear down the same day
+
+**Who:** the owner runs every step that touches AWS, including `plan`, `apply` and `destroy`. Agents never run these with real credentials.
+**Where:** the **sandbox** account only, `us-east-1` (D4).
+**Goal:** the first measured numbers for [`06-results.md`](06-results.md): whether the rules fire on real API calls, the S3 playbook's time to detect and time to remediate, and the real cost of a day.
+**Budget:** about half a day of hands-on time, everything destroyed before the end of the day.
+
+## 0. Prerequisites
+- [ ] **Account:** a sandbox account with no production data, and an admin-capable SSO profile for it (`aws sso login --profile sandbox`). Then:
+  ```bash
+  export AWS_PROFILE=sandbox AWS_REGION=us-east-1
+  aws sts get-caller-identity
+  ```
+  The command must show the sandbox account id.
+- [ ] **Tools:** AWS CLI v2, Terraform 1.17.x, `jq`, and [Stratus Red Team](https://stratus-red-team.cloud/) (`stratus version`).
+- [ ] **State bucket:** an S3 bucket for Terraform state in the sandbox account: versioned, encrypted, Block Public Access on. It is not created by this repo yet (bootstrap).
+- [ ] **Untracked variables:** `infra/envs/sandbox/terraform.tfvars`, never committed:
+  ```hcl
+  alert_emails       = ["you@example.com"]
+  demo_target_bucket = true   # creates the test bucket for step 3
+  playbook_dry_run   = true   # first pass is a dry run (D8)
+  ```
+- [ ] **Local gates pass:** `make verify-fast` is green, and the CI run for the commit is green.
+- [ ] **Start time:** note it, for the cost check in step 6: `date -u +%FT%TZ`.
+
+## 1. Init and plan (the owner)
+```bash
+cd infra/envs/sandbox
+terraform init -backend-config="bucket=<state bucket>"
+terraform plan -out=tfplan
+```
+**Expected:** `Plan: 59 to add, 0 to change, 0 to destroy` with one alert email and `demo_target_bucket = true`. That is:
+- alerts: 4, plus 1 per email
+- budget: 1
+- detection rules: 16 rules + 16 targets
+- playbook: 16
+- demo bucket: 5
+
+Read the plan before applying. These need a human look:
+- **IAM:** role `sentinelops-playbook-s3-public-access-role` and its inline policy (ADR-0008); Lambda permission for `events.amazonaws.com`.
+- **KMS:** two keys and their key policies (ADR-0007, ADR-0008).
+- **Resource policies:** the SNS topic policy, the evidence bucket policy (deny non-TLS).
+- **Rule state:** `sentinelops-ec2-password-data-requested` has state `ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS`.
+
+Optional policy gate: `cd ../../.. && make verify`, which runs conftest on the plan when `policy/` has rules.
+
+## 2. Apply (the owner)
+```bash
+terraform apply tfplan
+terraform output
+```
+Confirm the SNS subscription email. Then set these variables for the next steps:
+```bash
+DEMO=$(terraform output -raw demo_target_bucket)
+EVID=$(terraform output -raw evidence_bucket)
+FN=$(terraform output -raw playbook_function_name)
+```
+
+## 3. Measure the S3 playbook
+### 3a. Dry run (playbook_dry_run = true)
+```bash
+aws s3api delete-public-access-block --bucket "$DEMO"
+sleep 120
+aws s3api get-public-access-block --bucket "$DEMO"
+aws s3 ls "s3://$EVID/evidence/s3-public-access/$DEMO/"
+aws s3 cp "s3://$EVID/evidence/s3-public-access/$DEMO/<event-id>.json" - | jq .
+```
+**Expected:**
+- `get-public-access-block` fails with `NoSuchPublicAccessBlockConfiguration`, because a dry run changes nothing.
+- The evidence shows `"action": "planned"` and `"dry_run": true`.
+
+Then restore the bucket's block with `terraform apply` (it puts the setting back).
+
+### 3b. Remediation (playbook_dry_run = false)
+Set `playbook_dry_run = false` in `terraform.tfvars`, then run `terraform plan -out=tfplan` and `terraform apply tfplan`. Expected change: 1 to change (the Lambda environment). Then repeat this **5 times**, waiting about 2 minutes between runs:
+```bash
+aws s3api delete-public-access-block --bucket "$DEMO"
+sleep 120
+aws s3api get-public-access-block --bucket "$DEMO" --query PublicAccessBlockConfiguration
+```
+**Expected:** all four settings are `true` again, and the evidence shows `"action": "remediated"`.
+
+### 3c. Timings for each run
+```bash
+# When the attack happened and when the fix landed (CloudTrail, 1-second resolution):
+aws cloudtrail lookup-events --lookup-attributes AttributeKey=ResourceName,AttributeValue="$DEMO" \
+  --max-results 50 --query 'Events[].[EventTime,EventName,Username]' --output table
+# When the playbook started (Lambda START lines):
+aws logs filter-log-events --log-group-name "/aws/lambda/$FN" --filter-pattern START \
+  --query 'events[].[timestamp,message]' --output text
+# Rule matches and failed deliveries (should be 0):
+for m in MatchedEvents FailedInvocations; do
+  aws cloudwatch get-metric-statistics --namespace AWS/Events --metric-name $m \
+    --dimensions Name=RuleName,Value=sentinelops-s3-block-public-access-removed \
+    --start-time "$(date -u -d '-3 hours' +%FT%TZ)" --end-time "$(date -u +%FT%TZ)" \
+    --period 3600 --statistics Sum --output text
+done
+# Rejected events (should be 0):
+aws cloudwatch get-metric-statistics --namespace SentinelOps/Playbooks --metric-name RejectedEvents \
+  --dimensions Name=Playbook,Value=s3-public-access \
+  --start-time "$(date -u -d '-3 hours' +%FT%TZ)" --end-time "$(date -u +%FT%TZ)" \
+  --period 3600 --statistics Sum --output text
+```
+For each run, record:
+- **Time to detect:** Lambda START minus the `DeleteBucketPublicAccessBlock` EventTime.
+- **Time to remediate:** the `PutBucketPublicAccessBlock` EventTime minus the `DeleteBucketPublicAccessBlock` EventTime.
+- **Alert latency:** when the SNS email arrived, against the same EventTime.
+
+With 5 runs, report n, the median and the maximum. A p90 needs more runs, so say so.
+
+## 4. Measure detection on the attack set (Stratus Red Team)
+These need only CloudTrail write events plus the rules deployed above. Run them one at a time and clean each one up right away:
+```bash
+for t in aws.persistence.iam-create-admin-user aws.persistence.iam-backdoor-role \
+         aws.exfiltration.ec2-share-ebs-snapshot aws.exfiltration.s3-backdoor-bucket-policy \
+         aws.defense-evasion.cloudtrail-stop; do
+  stratus detonate "$t" && sleep 300 && stratus cleanup "$t"
+done
+stratus status   # everything COLD
+```
+Then, for each rule, check `MatchedEvents` (the same command as 3c, with `RuleName=sentinelops-<rule-id>`), and the alert emails.
+
+**Not measurable in this run** (record them as such):
+- `ec2-password-data-requested`: read-only events reach EventBridge only if a trail logs read events, and none is deployed yet.
+- `ec2-instance-credentials-exfiltrated` and `guardduty-iam-credential-finding`: GuardDuty is not in this Terraform.
+- `iam-key-quarantine-attached`: only AWS attaches that policy; never leak a real key to trigger it.
+
+Coverage for this run = rules that matched / items run. This run can measure 6 of the 10 D10 items: the 5 Stratus techniques above plus the scripted Block Public Access event (step 3). Of the other 4:
+- 3 need a trail with read events, GuardDuty, or an AWS-attached policy (listed above).
+- 1 is the documented gap (`ec2-enumerate-from-instance`).
+
+The full 10-item run is phase 2.
+
+## 5. Expected cost
+Estimates, not measured, from the AWS pricing pages (Nov 2026) and [`03-cost-model.md`](03-cost-model.md). Step 6 replaces them with the bill.
+
+| Item | Per hour | Per day | Assumption |
+|---|---|---|---|
+| 2 KMS keys | ~$0.003 | ~$0.07 | $1/key-month, prorated hourly. Keys pending deletion are [not charged](https://aws.amazon.com/kms/pricing/) |
+| EventBridge (AWS service events on the default bus), SNS email, Lambda, SQS, Budgets | ~$0 | ~$0 | Free or within the free tier at a few hundred events |
+| S3 evidence + demo bucket, CloudWatch Logs | <$0.01 | <$0.05 | KB of data |
+| **This Terraform stack** | **<$0.01** | **<$0.15** | |
+| Stratus techniques above | n/a | not estimated | Short-lived IAM users and roles, one EBS volume and snapshot, a trail and buckets; each cleaned up within minutes |
+
+The $30 budget alert (50/80/100%) is the backstop while the stack is up.
+
+## 6. Tear down the same day (the owner), and prove nothing is billing
+```bash
+stratus cleanup --all && stratus status            # everything COLD
+cd infra/envs/sandbox
+terraform apply -var evidence_force_destroy=true    # 1 to change: lets destroy empty the versioned evidence bucket
+terraform destroy                                   # expect: 59 to destroy
+```
+**Verify:** run these. Each must be empty, except that the KMS keys show `PendingDeletion`.
+```bash
+aws resourcegroupstaggingapi get-resources --tag-filters Key=Project,Values=SentinelOps \
+  --query 'ResourceTagMappingList[].ResourceARN'      # may lag a few minutes; only kms keys may remain
+aws lambda list-functions --query "Functions[?starts_with(FunctionName,'sentinelops')].FunctionName"
+aws events list-rules --name-prefix sentinelops --query 'Rules[].Name'
+aws s3api list-buckets --query "Buckets[?starts_with(Name,'sentinelops')].Name"
+aws logs describe-log-groups --log-group-name-prefix /aws/lambda/sentinelops --query 'logGroups[].logGroupName'
+aws sqs list-queues --queue-name-prefix sentinelops
+aws sns list-topics --query "Topics[?contains(TopicArn,'sentinelops')]"
+aws budgets describe-budgets --account-id "$(aws sts get-caller-identity --query Account --output text)" \
+  --query "Budgets[?starts_with(BudgetName,'sentinelops')].BudgetName"
+aws kms list-aliases --query "Aliases[?starts_with(AliasName,'alias/sentinelops')]"   # empty: aliases are deleted
+# For each key ARN from the plan or the state output: expect PendingDeletion (not billed)
+aws kms describe-key --key-id <key-arn> --query KeyMetadata.KeyState
+```
+**Billing check**, the next day and again after 2 days (costs show up late). Each Cost Explorer API call costs $0.01:
+```bash
+aws ce get-cost-and-usage --time-period Start=<deploy day>,End=<day after teardown> \
+  --granularity DAILY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE
+```
+**Expected:** a few cents, mostly KMS. Anything still accruing after teardown day means a resource was left behind: find it with the commands above.
+
+The budget alert is destroyed with the stack. If the account stays open, keep the billing check as the safety net.
+
+## 7. Record the results
+Put the measured numbers in [`06-results.md`](06-results.md):
+- n, median and max time to detect and to remediate
+- rules matched / techniques run
+- the day's cost from Cost Explorer
+
+Link each one to a saved command output in `docs/evidence/` (redact the account id and email addresses). Update [`STATUS.md`](STATUS.md) and the README results table. Never commit `terraform.tfvars`, `tfplan` or any state file.

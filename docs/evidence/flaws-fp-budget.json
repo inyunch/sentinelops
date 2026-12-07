@@ -1,0 +1,1605 @@
+{
+  "source": "https://summitroute.com/downloads/flaws_cloudtrail_logs.tar",
+  "sha256": "f26c2b8da56bb00d695a57f00f86208117582b9216bb52424d68e718ca2a96aa",
+  "run_date": "2026-12-05",
+  "command": "make fp-budget",
+  "account_id": "811596193553",
+  "chunks_scanned": 20,
+  "events_scanned": 1939207,
+  "rules": {
+    "cloudtrail-logging-stopped": {
+      "matches": 4,
+      "by_event_name": {
+        "StopLogging": 2,
+        "UpdateTrail": 1,
+        "DeleteTrail": 1
+      },
+      "by_principal": {
+        "arn:aws:iam::811596193553:user/Level6": 3,
+        "arn:aws:iam::811596193553:root": 1
+      },
+      "by_error_code": {
+        "AccessDenied": 3,
+        "none": 1
+      },
+      "samples": [
+        {
+          "eventTime": "2017-08-03T19:50:59Z",
+          "eventSource": "cloudtrail.amazonaws.com",
+          "eventName": "UpdateTrail",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "9.95.19.14",
+          "userAgent": "aws-cli/1.11.118 Python/2.7.10 Darwin/16.6.0 botocore/1.5.81",
+          "errorCode": "AccessDenied",
+          "requestParameters": null,
+          "principal": "arn:aws:iam::811596193553:user/Level6"
+        },
+        {
+          "eventTime": "2019-06-07T11:04:25Z",
+          "eventSource": "cloudtrail.amazonaws.com",
+          "eventName": "StopLogging",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "2.251.2.5",
+          "userAgent": "aws-cli/1.16.168 Python/3.7.3rc1 Linux/4.19.0-kali3-amd64 botocore/1.12.158",
+          "errorCode": "AccessDenied",
+          "requestParameters": null,
+          "principal": "arn:aws:iam::811596193553:user/Level6"
+        },
+        {
+          "eventTime": "2019-06-07T11:04:25Z",
+          "eventSource": "cloudtrail.amazonaws.com",
+          "eventName": "StopLogging",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "2.251.2.5",
+          "userAgent": "aws-cli/1.16.168 Python/3.7.3rc1 Linux/4.19.0-kali3-amd64 botocore/1.12.158",
+          "errorCode": "AccessDenied",
+          "requestParameters": null,
+          "principal": "arn:aws:iam::811596193553:user/Level6"
+        },
+        {
+          "eventTime": "2019-08-23T15:48:50Z",
+          "eventSource": "cloudtrail.amazonaws.com",
+          "eventName": "DeleteTrail",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "228.139.46.252",
+          "userAgent": "console.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "name": "arn:aws:cloudtrail:us-west-2:811596193553:trail/cloudtrail"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        }
+      ]
+    },
+    "ebs-snapshot-made-public": {
+      "matches": 17,
+      "by_event_name": {
+        "ModifySnapshotAttribute": 17
+      },
+      "by_principal": {
+        "arn:aws:iam::811596193553:user/backup": 14,
+        "arn:aws:iam::811596193553:root": 3
+      },
+      "by_error_code": {
+        "Client.UnauthorizedOperation": 13,
+        "none": 3,
+        "Client.InvalidSnapshotID.Malformed": 1
+      },
+      "samples": [
+        {
+          "eventTime": "2017-02-12T23:48:35Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "ModifySnapshotAttribute",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "console.ec2.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "snapshotId": "snap-00d76804483fa3e93",
+            "createVolumePermission": {
+              "add": {
+                "items": [
+                  {
+                    "group": "all"
+                  }
+                ]
+              }
+            },
+            "attributeType": "CREATE_VOLUME_PERMISSION"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-02-28T01:25:28Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "ModifySnapshotAttribute",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "console.ec2.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "snapshotId": "snap-4fd281251b99202a3",
+            "createVolumePermission": {
+              "add": {
+                "items": [
+                  {
+                    "group": "all"
+                  }
+                ]
+              }
+            },
+            "attributeType": "CREATE_VOLUME_PERMISSION"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-02-28T01:44:30Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "ModifySnapshotAttribute",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "console.ec2.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "snapshotId": "snap-83d15d668fb2941db",
+            "createVolumePermission": {
+              "add": {
+                "items": [
+                  {
+                    "group": "all"
+                  }
+                ]
+              }
+            },
+            "attributeType": "CREATE_VOLUME_PERMISSION"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-03-02T12:00:59Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "ModifySnapshotAttribute",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "5.15.213.253",
+          "userAgent": "aws-cli/1.10.14 Python/2.7.9 Windows/7 botocore/1.4.5",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "snapshotId": "snap-83d15d668fb2941db",
+            "createVolumePermission": {
+              "add": {
+                "items": [
+                  {
+                    "group": "all"
+                  }
+                ]
+              }
+            },
+            "attributeType": "CREATE_VOLUME_PERMISSION"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2017-03-09T19:29:50Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "ModifySnapshotAttribute",
+          "awsRegion": "eu-west-1",
+          "sourceIPAddress": "191.253.250.239",
+          "userAgent": "aws-cli/1.11.44 Python/2.7.10 Darwin/16.4.0 botocore/1.5.7",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "snapshotId": "snap-2a0b3b47",
+            "createVolumePermission": {
+              "add": {
+                "items": [
+                  {
+                    "group": "all"
+                  }
+                ]
+              }
+            },
+            "attributeType": "CREATE_VOLUME_PERMISSION"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2017-08-01T23:45:24Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "ModifySnapshotAttribute",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "109.254.7.17",
+          "userAgent": "aws-cli/1.10.60 Python/2.7.13 Darwin/16.7.0 botocore/1.4.50",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "snapshotId": "snap-83d15d668fb2941db",
+            "createVolumePermission": {
+              "add": {
+                "items": [
+                  {
+                    "group": "all"
+                  }
+                ]
+              }
+            },
+            "attributeType": "CREATE_VOLUME_PERMISSION"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2017-08-01T23:45:35Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "ModifySnapshotAttribute",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "109.254.7.17",
+          "userAgent": "aws-cli/1.10.60 Python/2.7.13 Darwin/16.7.0 botocore/1.4.50",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "snapshotId": "snap-83d15d668fb2941db",
+            "createVolumePermission": {
+              "add": {
+                "items": [
+                  {
+                    "group": "all"
+                  }
+                ]
+              }
+            },
+            "attributeType": "CREATE_VOLUME_PERMISSION"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2018-01-27T03:00:08Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "ModifySnapshotAttribute",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "237.237.76.196",
+          "userAgent": "aws-cli/1.11.56 Python/3.6.0 Darwin/16.7.0 botocore/1.5.19",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "snapshotId": "snap-83d15d668fb2941db",
+            "createVolumePermission": {
+              "add": {
+                "items": [
+                  {
+                    "group": "all"
+                  }
+                ]
+              }
+            },
+            "attributeType": "CREATE_VOLUME_PERMISSION"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2019-02-08T01:14:54Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "ModifySnapshotAttribute",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "142.223.2.44",
+          "userAgent": "aws-cli/1.16.99 Python/2.7.15rc1 Linux/4.9.93-boot2docker botocore/1.12.89",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "snapshotId": "snap-83d15d668fb2941db",
+            "createVolumePermission": {
+              "add": {
+                "items": [
+                  {
+                    "group": "all"
+                  }
+                ]
+              }
+            },
+            "attributeType": "CREATE_VOLUME_PERMISSION"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2019-02-13T07:06:54Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "ModifySnapshotAttribute",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "253.208.235.17",
+          "userAgent": "aws-cli/1.16.96 Python/3.6.2 Darwin/17.7.0 botocore/1.12.86",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "snapshotId": "snap-83d15d668fb2941db",
+            "createVolumePermission": {
+              "add": {
+                "items": [
+                  {
+                    "group": "all"
+                  }
+                ]
+              }
+            },
+            "attributeType": "CREATE_VOLUME_PERMISSION"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        }
+      ]
+    },
+    "ebs-snapshot-shared-externally": {
+      "matches": 27,
+      "by_event_name": {
+        "ModifySnapshotAttribute": 27
+      },
+      "by_principal": {
+        "arn:aws:iam::811596193553:user/backup": 27
+      },
+      "by_error_code": {
+        "Client.UnauthorizedOperation": 24,
+        "Client.InvalidSnapshot.NotFound": 3
+      },
+      "samples": [
+        {
+          "eventTime": "2017-03-10T20:17:25Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "ModifySnapshotAttribute",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "68.81.251.252",
+          "userAgent": "aws-cli/1.11.52 Python/2.7.9 Windows/8 botocore/1.5.15",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "snapshotId": "snap-83d15d668fb2941db",
+            "createVolumePermission": {
+              "add": {
+                "items": [
+                  {
+                    "userId": "289672537254"
+                  }
+                ]
+              }
+            },
+            "attributeType": "CREATE_VOLUME_PERMISSION"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2017-07-12T03:26:13Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "ModifySnapshotAttribute",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "0.99.14.19",
+          "userAgent": "aws-cli/1.11.66 Python/2.7.13 Darwin/16.6.0 botocore/1.5.29",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "snapshotId": "snap-83d15d668fb2941db",
+            "createVolumePermission": {
+              "add": {
+                "items": [
+                  {
+                    "userId": "123"
+                  }
+                ]
+              }
+            },
+            "attributeType": "CREATE_VOLUME_PERMISSION"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2017-08-01T17:38:48Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "ModifySnapshotAttribute",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "109.254.7.17",
+          "userAgent": "aws-cli/1.10.60 Python/2.7.13 Darwin/16.7.0 botocore/1.4.50",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "snapshotId": "snap-83d15d668fb2941db",
+            "createVolumePermission": {
+              "add": {
+                "items": [
+                  {
+                    "userId": "013220131545"
+                  }
+                ]
+              }
+            },
+            "attributeType": "CREATE_VOLUME_PERMISSION"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2017-08-01T23:44:56Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "ModifySnapshotAttribute",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "109.254.7.17",
+          "userAgent": "aws-cli/1.10.60 Python/2.7.13 Darwin/16.7.0 botocore/1.4.50",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "snapshotId": "snap-83d15d668fb2941db",
+            "createVolumePermission": {
+              "add": {
+                "items": [
+                  {
+                    "userId": "013220131545"
+                  }
+                ]
+              }
+            },
+            "attributeType": "CREATE_VOLUME_PERMISSION"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2017-08-01T23:45:38Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "ModifySnapshotAttribute",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "109.254.7.17",
+          "userAgent": "aws-cli/1.10.60 Python/2.7.13 Darwin/16.7.0 botocore/1.4.50",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "snapshotId": "snap-83d15d668fb2941db",
+            "createVolumePermission": {
+              "add": {
+                "items": [
+                  {
+                    "userId": "013220131545"
+                  }
+                ]
+              }
+            },
+            "attributeType": "CREATE_VOLUME_PERMISSION"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2018-01-18T21:06:39Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "ModifySnapshotAttribute",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "138.150.14.253",
+          "userAgent": "aws-cli/1.14.18 Python/2.7.3 Linux/3.18.0-kali1-amd64 botocore/1.8.22",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "snapshotId": "snap-83d15d668fb2941db",
+            "createVolumePermission": {
+              "add": {
+                "items": [
+                  {
+                    "userId": "511993903992"
+                  }
+                ]
+              }
+            },
+            "attributeType": "CREATE_VOLUME_PERMISSION"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2018-01-23T09:39:22Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "ModifySnapshotAttribute",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "166.140.209.2",
+          "userAgent": "aws-cli/1.14.30 Python/2.7.13 Darwin/17.3.0 botocore/1.8.34",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "snapshotId": "snap-2a0b3b47",
+            "createVolumePermission": {
+              "add": {
+                "items": [
+                  {
+                    "userId": "082578388096"
+                  }
+                ]
+              }
+            },
+            "attributeType": "CREATE_VOLUME_PERMISSION"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2018-02-24T11:46:40Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "ModifySnapshotAttribute",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "245.181.7.4",
+          "userAgent": "aws-cli/1.14.46 Python/2.7.9 Windows/8 botocore/1.8.50",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "snapshotId": "snap-83d15d668fb2941db",
+            "createVolumePermission": {
+              "add": {
+                "items": [
+                  {
+                    "userId": "221698185189"
+                  }
+                ]
+              }
+            },
+            "attributeType": "CREATE_VOLUME_PERMISSION"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2018-03-29T02:44:53Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "ModifySnapshotAttribute",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "166.6.0.223",
+          "userAgent": "aws-cli/1.14.50 Python/3.6.4 Darwin/17.4.0 botocore/1.9.3",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "snapshotId": "snap-83d15d668fb2941db",
+            "createVolumePermission": {
+              "add": {
+                "items": [
+                  {
+                    "userId": "569219131268"
+                  }
+                ]
+              }
+            },
+            "attributeType": "CREATE_VOLUME_PERMISSION"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2018-05-17T14:22:15Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "ModifySnapshotAttribute",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "252.250.127.237",
+          "userAgent": "AWSPowerShell/251.194.70.74 .NET_Runtime/4.0 .NET_Framework/4.0 OS/Microsoft_Windows_NT_10.0.17369.0 WindowsPowerShell/5.0 ClientSync",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "snapshotId": "snap-83d15d668fb2941db",
+            "createVolumePermission": {
+              "add": {
+                "items": [
+                  {
+                    "userId": "015900219723"
+                  }
+                ]
+              }
+            },
+            "attributeType": "CREATE_VOLUME_PERMISSION"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        }
+      ]
+    },
+    "ec2-ami-made-public": {
+      "matches": 0,
+      "by_event_name": {},
+      "by_principal": {},
+      "by_error_code": {},
+      "samples": []
+    },
+    "ec2-ami-shared-externally": {
+      "matches": 0,
+      "by_event_name": {},
+      "by_principal": {},
+      "by_error_code": {},
+      "samples": []
+    },
+    "ec2-instance-credentials-exfiltrated": {
+      "matches": 0,
+      "by_event_name": {},
+      "by_principal": {},
+      "by_error_code": {},
+      "samples": []
+    },
+    "ec2-password-data-requested": {
+      "matches": 41,
+      "by_event_name": {
+        "GetPasswordData": 41
+      },
+      "by_principal": {
+        "arn:aws:iam::811596193553:user/backup": 34,
+        "arn:aws:iam::811596193553:user/Level6": 6,
+        "arn:aws:sts::811596193553:assumed-role/flaws/i-aa2d3b42e5c6e801a": 1
+      },
+      "by_error_code": {
+        "Client.UnauthorizedOperation": 41
+      },
+      "samples": [
+        {
+          "eventTime": "2017-03-02T03:01:50Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "GetPasswordData",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "177.227.189.161",
+          "userAgent": "aws-cli/1.10.1 Python/2.7.12 Linux/4.4.0-57-generic botocore/1.4.81",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "instanceId": "i-aa2d3b42e5c6e801a"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2017-06-17T02:43:33Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "GetPasswordData",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "242.8.255.255",
+          "userAgent": "aws-cli/1.11.13 Python/3.5.3 Linux/4.9.0-kali3-686-pae botocore/1.4.70",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "instanceId": "i-aa2d3b42e5c6e801a"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2017-06-17T02:46:33Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "GetPasswordData",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "242.8.255.255",
+          "userAgent": "aws-cli/1.11.13 Python/3.5.3 Linux/4.9.0-kali3-686-pae botocore/1.4.70",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "instanceId": "i-aa2d3b42e5c6e801a"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2017-08-01T23:51:06Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "GetPasswordData",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "109.254.7.17",
+          "userAgent": "aws-cli/1.10.60 Python/2.7.13 Darwin/16.7.0 botocore/1.4.50",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "instanceId": "i-aa2d3b42e5c6e801a"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2017-11-29T04:27:16Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "GetPasswordData",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "6.237.76.238",
+          "userAgent": "aws-cli/1.11.169 Python/2.7.14 CYGWIN_NT-10.0/2.9.0(0.318/5/3) botocore/1.7.27",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "instanceId": "i-aa2d3b42e5c6e801a"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2018-03-26T16:11:03Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "GetPasswordData",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "216.224.1.8",
+          "userAgent": "aws-cli/1.14.60 Python/3.6.4 Darwin/17.4.0 botocore/1.9.13",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "instanceId": "i-aa2d3b42e5c6e801a"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2018-05-29T14:22:38Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "GetPasswordData",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "253.253.218.192",
+          "userAgent": "aws-cli/1.15.21 Python/3.6.5 Linux/4.16.8-1-ARCH botocore/1.10.21",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "instanceId": "14b6a528b915b3c0270e0174982e5ed78052eafd"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2018-11-10T12:01:53Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "GetPasswordData",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "43.254.0.31",
+          "userAgent": "Boto3/1.7.48 Python/3.6.7 Linux/4.4.0-53329-Microsoft Botocore/1.10.48",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "instanceId": "dummy_data"
+          },
+          "principal": "arn:aws:iam::811596193553:user/Level6"
+        },
+        {
+          "eventTime": "2019-01-02T12:52:51Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "GetPasswordData",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "1.246.1.165",
+          "userAgent": "aws-cli/1.15.10 Python/2.7.9 Windows/8 botocore/1.10.10",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "instanceId": "dummy_data"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2019-02-17T22:59:50Z",
+          "eventSource": "ec2.amazonaws.com",
+          "eventName": "GetPasswordData",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "255.254.85.248",
+          "userAgent": "aws-cli/1.16.106 Python/3.6.7 Linux/4.15.0-29-generic botocore/1.12.96",
+          "errorCode": "Client.UnauthorizedOperation",
+          "requestParameters": {
+            "instanceId": "i-aa2d3b42e5c6e801a"
+          },
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        }
+      ]
+    },
+    "guardduty-iam-credential-finding": {
+      "matches": 0,
+      "by_event_name": {},
+      "by_principal": {},
+      "by_error_code": {},
+      "samples": []
+    },
+    "iam-admin-policy-attached": {
+      "matches": 1,
+      "by_event_name": {
+        "AttachUserPolicy": 1
+      },
+      "by_principal": {
+        "arn:aws:iam::811596193553:root": 1
+      },
+      "by_error_code": {
+        "none": 1
+      },
+      "samples": [
+        {
+          "eventTime": "2017-05-16T03:03:56Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "AttachUserPolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "console.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "userName": "piper",
+            "policyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        }
+      ]
+    },
+    "iam-backdoor-role-trust": {
+      "matches": 19,
+      "by_event_name": {
+        "CreateRole": 18,
+        "UpdateAssumeRolePolicy": 1
+      },
+      "by_principal": {
+        "arn:aws:iam::811596193553:root": 8,
+        "arn:aws:iam::811596193553:user/backup": 8,
+        "arn:aws:iam::811596193553:user/Level6": 3
+      },
+      "by_error_code": {
+        "AccessDenied": 11,
+        "none": 8
+      },
+      "samples": [
+        {
+          "eventTime": "2017-02-12T20:09:59Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "CreateRole",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "console.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "roleName": "flaws",
+            "assumeRolePolicyDocument": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"sts:AssumeRole\"\n      ],\n      \"Principal\": {\n        \"Service\": [\n          \"ec2.amazonaws.com\"\n        ]\n      }\n    }\n  ]\n}"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-02-26T23:47:00Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "CreateRole",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "console.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "roleName": "lambda_basic_execution",
+            "assumeRolePolicyDocument": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Action\": \"sts:AssumeRole\",\n      \"Effect\": \"Allow\",\n      \"Principal\": {\n        \"Service\": \"lambda.amazonaws.com\"\n      }\n    }\n  ]\n}"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-05-26T18:26:02Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "CreateRole",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "console.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "roleName": "Cloudsploit",
+            "assumeRolePolicyDocument": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": \"sts:AssumeRole\",\n      \"Principal\": {\n        \"AWS\": \"141111216531\"\n      },\n      \"Condition\": {\n        \"StringEquals\": {\n          \"sts:ExternalId\": \"b11ecf54-9690-4af4-85a7-0eb2cd097470\"\n        }\n      }\n    }\n  ]\n}"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-05-26T22:22:07Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "CreateRole",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "console.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "roleName": "SecurityMonkey",
+            "description": "Allows EC2 instances to call AWS services on your behalf.",
+            "assumeRolePolicyDocument": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"sts:AssumeRole\"\n      ],\n      \"Principal\": {\n        \"Service\": [\n          \"ec2.amazonaws.com\"\n        ]\n      }\n    }\n  ]\n}"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-05-26T22:26:08Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "UpdateAssumeRolePolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "console.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "policyDocument": "{\r\n  \"Version\": \"2008-10-17\",\r\n  \"Statement\": [\r\n    {\r\n      \"Sid\": \"\",\r\n      \"Effect\": \"Allow\",\r\n      \"Principal\": {\r\n        \"AWS\": [\r\n          \"arn:aws:iam::811596193553:user/SecurityMokey\"\r\n        ]\r\n      },\r\n      \"Action\": \"sts:AssumeRole\"\r\n    }\r\n  ]\r\n}",
+            "roleName": "SecurityMonkey"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-06-29T12:52:58Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "CreateRole",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "console.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "roleName": "SummitRouteAudit",
+            "description": "Security audit performed by <email>",
+            "assumeRolePolicyDocument": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": \"sts:AssumeRole\",\n      \"Principal\": {\n        \"AWS\": \"901098759953\"\n      },\n      \"Condition\": {\n        \"StringEquals\": {\n          \"sts:ExternalId\": \"summitroute\"\n        },\n        \"Bool\": {\n          \"aws:MultiFactorAuthPresent\": true\n        }\n      }\n    }\n  ]\n}"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2018-02-24T12:12:21Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "CreateRole",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "79.43.2.31",
+          "userAgent": "aws-cli/1.14.40 Python/3.6.4 Darwin/16.7.0 botocore/1.8.44",
+          "errorCode": "AccessDenied",
+          "requestParameters": null,
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2018-04-09T12:25:24Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "CreateRole",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "206.253.241.255",
+          "userAgent": "aws-cli/1.14.67 Python/3.6.5 Darwin/15.6.0 botocore/1.9.20",
+          "errorCode": "AccessDenied",
+          "requestParameters": null,
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2018-08-05T16:53:54Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "CreateRole",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "cloudformation.amazonaws.com",
+          "userAgent": "cloudformation.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "path": "/",
+            "roleName": "SummitRouteAudit",
+            "assumeRolePolicyDocument": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Condition\":{\"Bool\":{\"aws:MultiFactorAuthPresent\":\"true\"}},\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::369072737419:root\"}}]}"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2018-09-07T03:48:42Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "CreateRole",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "40.55.217.200",
+          "userAgent": "Boto3/1.8.9 Python/2.7.15 Linux/4.17.0-kali3-amd64 Botocore/1.11.9 Resource",
+          "errorCode": "AccessDenied",
+          "requestParameters": null,
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        }
+      ]
+    },
+    "iam-inline-policy-put": {
+      "matches": 14,
+      "by_event_name": {
+        "PutUserPolicy": 8,
+        "PutRolePolicy": 6
+      },
+      "by_principal": {
+        "arn:aws:iam::811596193553:root": 7,
+        "arn:aws:iam::811596193553:user/backup": 4,
+        "arn:aws:iam::811596193553:user/Level6": 3
+      },
+      "by_error_code": {
+        "AccessDenied": 7,
+        "none": 5,
+        "LimitExceededException": 2
+      },
+      "samples": [
+        {
+          "eventTime": "2017-02-19T19:50:59Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "PutRolePolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "console.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "roleName": "flaws",
+            "policyDocument": "{\n    \"Version\": \"2012-10-17\",\n    \"Statement\": [\n        {\n            \"Effect\": \"Allow\",\n            \"Action\": [\n                \"s3:Get*\",\n                \"s3:List*\"\n            ],\n            \"Resource\": [\n                \"arn:aws:s3:::b5677c799b465420d8e7b0a6689a0bb0c4afbc9e.flaws.cloud\",\n                \"arn:aws:s3:::b5677c799b465420d8e7b0a6689a0bb0c4afbc9e.flaws.cloud/*\"\n            ]\n        }\n    ]\n}",
+            "policyName": "Read_level3_bucket"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-02-26T20:03:06Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "PutRolePolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "console.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "roleName": "flaws",
+            "policyDocument": "{\n    \"Version\": \"2012-10-17\",\n    \"Statement\": [\n        {\n            \"Effect\": \"Allow\",\n            \"Action\": [\n                \"s3:Get*\",\n                \"s3:List*\"\n            ],\n            \"Resource\": [\n                \"arn:aws:s3:::level6-588e81908c84e62a6dd8202d535469dd.flaws.cloud\",\n                \"arn:aws:s3:::level6-588e81908c84e62a6dd8202d535469dd.flaws.cloud/*\"\n            ]\n        }\n    ]\n}",
+            "policyName": "read_level_6_bucket"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-02-26T23:47:00Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "PutRolePolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "console.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "roleName": "lambda_basic_execution",
+            "policyDocument": "{\n    \"Version\": \"2012-10-17\",\n    \"Statement\": [\n        {\n            \"Effect\": \"Allow\",\n            \"Action\": \"logs:CreateLogGroup\",\n            \"Resource\": \"arn:aws:logs:us-west-2:811596193553:*\"\n        },\n        {\n            \"Effect\": \"Allow\",\n            \"Action\": [\n                \"logs:CreateLogStream\",\n                \"logs:PutLogEvents\"\n            ],\n            \"Resource\": [\n                \"arn:aws:logs:us-west-2:811596193553:log-group:/aws/lambda/level6:*\"\n            ]\n        }\n    ]\n}",
+            "policyName": "oneClick_lambda_basic_execution_0536793328668"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-03-01T20:36:32Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "PutRolePolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "204.252.37.154",
+          "userAgent": "ElasticWolf/5.0.0",
+          "errorCode": "AccessDenied",
+          "requestParameters": null,
+          "principal": "arn:aws:iam::811596193553:user/Level6"
+        },
+        {
+          "eventTime": "2018-08-05T16:53:54Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "PutRolePolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "cloudformation.amazonaws.com",
+          "userAgent": "cloudformation.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "roleName": "SummitRouteAudit",
+            "policyDocument": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"s3:GetObject\",\"s3:ListBucket\"],\"Resource\":[\"arn:aws:s3:::NONE/*\",\"arn:aws:s3:::NONE\"],\"Effect\":\"Allow\"}]}",
+            "policyName": "SummitRouteLogAccess"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2018-08-05T16:53:55Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "PutRolePolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "cloudformation.amazonaws.com",
+          "userAgent": "cloudformation.amazonaws.com",
+          "errorCode": null,
+          "requestParameters": {
+            "roleName": "SummitRouteAudit",
+            "policyDocument": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"acm:DescribeCertificate\",\"apigateway:GET\",\"ec2:DescribeLaunchTemplates\",\"eks:DescribeCluster\",\"eks:ListClusters\",\"elasticfilesystem:DescribeMountTargetSecurityGroups\",\"elasticfilesystem:DescribeMountTargets\",\"elasticmapreduce:DescribeCluster\",\"elasticmapreduce:DescribeSecurityConfiguration\",\"events:DescribeRule\",\"fms:ListComplianceStatus\",\"fms:ListPolicies\",\"guardduty:ListDetectors\",\"guardduty:ListFindings\",\"guardduty:ListIPSets\",\"guardduty:ListInvitations\",\"guardduty:ListMembers\",\"guardduty:ListThreatIntelSets\",\"iam:GetSSHPublicKey\",\"inspector:DescribeAssessmentRuns\",\"inspector:DescribeAssessmentTargets\",\"inspector:DescribeAssessmentTemplates\",\"inspector:DescribeCrossAccountAccessRole\",\"inspector:DescribeFindings\",\"inspector:DescribeResourceGroups\",\"inspector:DescribeRulesPackages\",\"iot:DescribeAuthorizer\",\"iot:DescribeCACertificate\",\"iot:DescribeCertificate\",\"iot:DescribeDefaultAuthorizer\",\"iot:GetPolicy\",\"iot:GetPolicyVersion\",\"lambda:GetFunctionConfiguration\",\"lightsail:GetInstances\",\"lightsail:GetLoadBalancers\",\"opsworks:DescribeStacks\",\"organizations:DescribeAccount\",\"organizations:DescribeCreateAccountStatus\",\"organizations:DescribeHandshake\",\"organizations:DescribeOrganization\",\"organizations:DescribeOrganizationalUnit\",\"organizations:DescribePolicy\",\"organizations:ListAWSServiceAccessForOrganization\",\"shield:DescribeAttack\",\"shield:DescribeProtection\",\"shield:DescribeSubscription\",\"sso:DescribePermissionsPolicies\",\"sso:ListApplicationInstanceCertificates\",\"sso:ListApplicationInstances\",\"sso:ListApplicationTemplates\",\"sso:ListApplications\",\"sso:ListDirectoryAssociations\",\"sso:ListPermissionSets\",\"sso:ListProfileAssociations\",\"sso:ListProfiles\"],\"Resource\":\"*\",\"Effect\":\"Allow\"}]}",
+            "policyName": "SummitRouteAdditionalViewPrivileges"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2018-10-12T18:18:55Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "PutUserPolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "82.247.92.218",
+          "userAgent": "Boto3/1.7.48 Python/3.5.3 Linux/4.9.0-7-amd64 Botocore/1.10.48",
+          "errorCode": "AccessDenied",
+          "requestParameters": null,
+          "principal": "arn:aws:iam::811596193553:user/backup"
+        },
+        {
+          "eventTime": "2019-03-03T16:39:31Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "PutUserPolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "2.7.223.252",
+          "userAgent": "console.amazonaws.com",
+          "errorCode": "LimitExceededException",
+          "requestParameters": {
+            "policyDocument": "{\n            \"Version\": \"2012-10-17\", \n            \"Statement\": [\n                {\n                    \"Action\": [\n                        \"acm:Describe*\", \n                        \"acm:List*\", \n                        \"application-autoscaling:Describe*\", \n                        \"appmesh:Describe*\", \n                        \"appmesh:List*\", \n                        \"appsync:List*\", \n                        \"athena:List*\", \n                        \"autoscaling:Describe*\", \n                        \"batch:DescribeComputeEnvironments\", \n                        \"batch:DescribeJobDefinitions\", \n                        \"chime:List*\", \n                        \"cloud9:Describe*\", \n                        \"cloud9:ListEnvironments\", \n                        \"clouddirectory:ListDirectories\", \n                        \"cloudformation:DescribeStack*\", \n                        \"cloudformation:GetTemplate\", \n                        \"cloudformation:ListStack*\", \n                        \"cloudformation:GetStackPolicy\", \n                        \"cloudfront:Get*\", \n                        \"cloudfront:List*\", \n                        \"cloudhsm:ListHapgs\", \n                        \"cloudhsm:ListHsms\", \n                        \"cloudhsm:ListLunaClients\", \n                        \"cloudsearch:DescribeDomains\", \n                        \"cloudsearch:DescribeServiceAccessPolicies\", \n                        \"cloudtrail:DescribeTrails\", \n                        \"cloudtrail:GetEventSelectors\", \n                        \"cloudtrail:GetTrailStatus\", \n                        \"cloudtrail:ListTags\", \n                        \"cloudwatch:Describe*\", \n                        \"codebuild:ListProjects\", \n                        \"codecommit:BatchGetRepositories\", \n                        \"codecommit:GetBranch\", \n                        \"codecommit:GetObjectIdentifier\", \n                        \"codecommit:GetRepository\", \n                        \"codecommit:List*\", \n                        \"codedeploy:Batch*\", \n                        \"codedeploy:Get*\", \n                        \"codedeploy:List*\", \n                        \"codepipeline:ListPipelines\", \n                        \"codestar:Describe*\", \n                        \"codestar:List*\", \n                        \"cognito-identity:ListIdentityPools\", \n                        \"cognito-idp:ListUserPools\", \n                        \"cognito-sync:Describe*\", \n                        \"cognito-sync:List*\", \n                        \"comprehend:Describe*\", \n                        \"comprehend:List*\", \n                        \"config:Deliver*\", \n                        \"config:Describe*\", \n                        \"config:Get*\", \n                        \"datapipeline:DescribeObjects\", \n                        \"datapipeline:DescribePipelines\", \n                        \"datapipeline:EvaluateExpression\", \n                        \"datapipeline:GetPipelineDefinition\", \n                        \"datapipeline:ListPipelines\", \n                        \"datapipeline:QueryObjects\", \n                        \"datapipeline:ValidatePipelineDefinition\", \n                        \"datasync:Describe*\", \n                        \"datasync:List*\", \n                        \"dax:Describe*\", \n                        \"dax:ListTags\", \n                        \"directconnect:Describe*\", \n                        \"dms:Describe*\", \n                        \"dms:ListTagsForResource\", \n                        \"ds:DescribeDirectories\", \n                        \"dynamodb:DescribeContinuousBackups\", \n                        \"dynamodb:DescribeGlobalTable\", \n                        \"dynamodb:DescribeTable\", \n                        \"dynamodb:DescribeTimeToLive\", \n                        \"dynamodb:ListBackups\", \n                        \"dynamodb:ListGlobalTables\", \n                        \"dynamodb:ListStreams\", \n                        \"dynamodb:ListTables\", \n                        \"ec2:Describe*\", \n                        \"ecr:DescribeRepositories\", \n                        \"ecr:GetRepositoryPolicy\", \n                        \"ecs:Describe*\", \n                        \"ecs:List*\", \n                        \"eks:DescribeCluster\", \n                        \"eks:ListClusters\", \n                        \"elasticache:Describe*\", \n                        \"elasticbeanstalk:Describe*\", \n                        \"elasticfilesystem:DescribeFileSystems\", \n                        \"elasticloadbalancing:Describe*\", \n                        \"elasticmapreduce:Describe*\", \n                        \"elasticmapreduce:ListClusters\", \n                        \"elasticmapreduce:ListInstances\", \n                        \"es:Describe*\", \n                        \"es:ListDomainNames\", \n                        \"events:DescribeEventBus\", \n                        \"events:ListRules\", \n                        \"firehose:Describe*\", \n                        \"firehose:List*\", \n                        \"fsx:Describe*\", \n                        \"fsx:List*\", \n                        \"gamelift:ListBuilds\", \n                        \"gamelift:ListFleets\", \n                        \"glacier:DescribeVault\", \n                        \"glacier:GetVaultAccessPolicy\", \n                        \"glacier:ListVaults\", \n                        \"globalaccelerator:Describe*\", \n                        \"globalaccelerator:List*\", \n                        \"greengrass:List*\", \n                        \"guardduty:Get*\", \n                        \"guardduty:List*\", \n                        \"iam:GenerateCredentialReport\", \n                        \"iam:Get*\", \n                        \"iam:List*\", \n                        \"iam:SimulateCustomPolicy\", \n                        \"iam:SimulatePrincipalPolicy\", \n                        \"iot:Describe*\", \n                        \"iot:List*\", \n                        \"kinesis:DescribeStream\", \n                        \"kinesis:ListStreams\", \n                        \"kinesis:ListTagsForStream\", \n                        \"kinesisanalytics:ListApplications\", \n                        \"kms:Describe*\", \n                        \"kms:List*\", \n                        \"lambda:GetAccountSettings\", \n                        \"lambda:GetPolicy\", \n                        \"lambda:List*\", \n                        \"license-manager:List*\", \n                        \"logs:Describe*\", \n                        \"logs:ListTagsLogGroup\", \n                        \"machinelearning:DescribeMLModels\", \n                        \"mediaconnect:Describe*\", \n                        \"mediaconnect:List*\", \n                        \"mediastore:GetContainerPolicy\", \n                        \"mediastore:ListContainers\", \n                        \"opsworks-cm:DescribeServers\", \n                        \"organizations:List*\", \n                        \"quicksight:Describe*\", \n                        \"quicksight:List*\", \n                        \"ram:List*\", \n                        \"rds:Describe*\", \n                        \"rds:DownloadDBLogFilePortion\", \n                        \"rds:ListTagsForResource\", \n                        \"redshift:Describe*\", \n                        \"rekognition:Describe*\", \n                        \"rekognition:List*\", \n                        \"robomaker:Describe*\", \n                        \"robomaker:List*\", \n                        \"route53:Get*\", \n                        \"route53:List*\", \n                        \"route53domains:GetDomainDetail\", \n                        \"route53domains:GetOperationDetail\", \n                        \"route53domains:ListDomains\", \n                        \"route53domains:ListOperations\", \n                        \"route53domains:ListTagsForDomain\", \n                        \"route53resolver:List*\", \n                        \"s3:ListAllMyBuckets\", \n                        \"sagemaker:Describe*\", \n                        \"sagemaker:List*\", \n                        \"sdb:DomainMetadata\", \n                        \"sdb:ListDomains\", \n                        \"securityhub:Get*\", \n                        \"securityhub:List*\", \n                        \"serverlessrepo:GetApplicationPolicy\", \n                        \"serverlessrepo:List*\", \n                        \"ses:GetIdentityDkimAttributes\", \n                        \"ses:GetIdentityVerificationAttributes\", \n                        \"ses:ListIdentities\", \n                        \"ses:ListVerifiedEmailAddresses\", \n                        \"shield:Describe*\", \n                        \"shield:List*\", \n                        \"snowball:ListClusters\", \n                        \"snowball:ListJobs\", \n                        \"sns:GetTopicAttributes\", \n                        \"sns:ListSubscriptionsByTopic\", \n                        \"sns:ListTopics\", \n                        \"sqs:GetQueueAttributes\", \n                        \"sqs:ListQueues\", \n                        \"ssm:Describe*\", \n                        \"ssm:ListDocuments\", \n                        \"states:ListStateMachines\", \n                        \"storagegateway:DescribeBandwidthRateLimit\", \n                        \"storagegateway:DescribeCache\", \n                        \"storagegateway:DescribeCachediSCSIVolumes\", \n                        \"storagegateway:DescribeGatewayInformation\", \n                        \"storagegateway:DescribeMaintenanceStartTime\", \n                        \"storagegateway:DescribeNFSFileShares\", \n                        \"storagegateway:DescribeSnapshotSchedule\", \n                        \"storagegateway:DescribeStorediSCSIVolumes\", \n                        \"storagegateway:DescribeTapeArchives\", \n                        \"storagegateway:DescribeTapeRecoveryPoints\", \n                        \"storagegateway:DescribeTapes\", \n                        \"storagegateway:DescribeUploadBuffer\", \n                        \"storagegateway:DescribeVTLDevices\", \n                        \"storagegateway:DescribeWorkingStorage\", \n                        \"storagegateway:List*\", \n                        \"tag:GetResources\", \n                        \"tag:GetTagKeys\", \n                        \"transfer:Describe*\", \n                        \"transfer:List*\", \n                        \"translate:List*\", \n                        \"trustedadvisor:Describe*\", \n                        \"waf:ListWebACLs\", \n                        \"waf-regional:ListWebACLs\", \n                        \"workspaces:Describe*\"\n                    ], \n                    \"Resource\": \"*\", \n                    \"Effect\": \"Allow\"\n                }\n            ]\n}",
+            "policyName": "MySecurityAudit",
+            "userName": "Level6"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2019-03-03T16:39:31Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "PutUserPolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "2.7.223.252",
+          "userAgent": "console.amazonaws.com",
+          "errorCode": "LimitExceededException",
+          "requestParameters": {
+            "policyDocument": "{\n            \"Version\": \"2012-10-17\", \n            \"Statement\": [\n                {\n                    \"Action\": [\n                        \"acm:Describe*\", \n                        \"acm:List*\", \n                        \"application-autoscaling:Describe*\", \n                        \"appmesh:Describe*\", \n                        \"appmesh:List*\", \n                        \"appsync:List*\", \n                        \"athena:List*\", \n                        \"autoscaling:Describe*\", \n                        \"batch:DescribeComputeEnvironments\", \n                        \"batch:DescribeJobDefinitions\", \n                        \"chime:List*\", \n                        \"cloud9:Describe*\", \n                        \"cloud9:ListEnvironments\", \n                        \"clouddirectory:ListDirectories\", \n                        \"cloudformation:DescribeStack*\", \n                        \"cloudformation:GetTemplate\", \n                        \"cloudformation:ListStack*\", \n                        \"cloudformation:GetStackPolicy\", \n                        \"cloudfront:Get*\", \n                        \"cloudfront:List*\", \n                        \"cloudhsm:ListHapgs\", \n                        \"cloudhsm:ListHsms\", \n                        \"cloudhsm:ListLunaClients\", \n                        \"cloudsearch:DescribeDomains\", \n                        \"cloudsearch:DescribeServiceAccessPolicies\", \n                        \"cloudtrail:DescribeTrails\", \n                        \"cloudtrail:GetEventSelectors\", \n                        \"cloudtrail:GetTrailStatus\", \n                        \"cloudtrail:ListTags\", \n                        \"cloudwatch:Describe*\", \n                        \"codebuild:ListProjects\", \n                        \"codecommit:BatchGetRepositories\", \n                        \"codecommit:GetBranch\", \n                        \"codecommit:GetObjectIdentifier\", \n                        \"codecommit:GetRepository\", \n                        \"codecommit:List*\", \n                        \"codedeploy:Batch*\", \n                        \"codedeploy:Get*\", \n                        \"codedeploy:List*\", \n                        \"codepipeline:ListPipelines\", \n                        \"codestar:Describe*\", \n                        \"codestar:List*\", \n                        \"cognito-identity:ListIdentityPools\", \n                        \"cognito-idp:ListUserPools\", \n                        \"cognito-sync:Describe*\", \n                        \"cognito-sync:List*\", \n                        \"comprehend:Describe*\", \n                        \"comprehend:List*\", \n                        \"config:Deliver*\", \n                        \"config:Describe*\", \n                        \"config:Get*\", \n                        \"datapipeline:DescribeObjects\", \n                        \"datapipeline:DescribePipelines\", \n                        \"datapipeline:EvaluateExpression\", \n                        \"datapipeline:GetPipelineDefinition\", \n                        \"datapipeline:ListPipelines\", \n                        \"datapipeline:QueryObjects\", \n                        \"datapipeline:ValidatePipelineDefinition\", \n                        \"datasync:Describe*\", \n                        \"datasync:List*\", \n                        \"dax:Describe*\", \n                        \"dax:ListTags\", \n                        \"directconnect:Describe*\", \n                        \"dms:Describe*\", \n                        \"dms:ListTagsForResource\", \n                        \"ds:DescribeDirectories\", \n                        \"dynamodb:DescribeContinuousBackups\", \n                        \"dynamodb:DescribeGlobalTable\", \n                        \"dynamodb:DescribeTable\", \n                        \"dynamodb:DescribeTimeToLive\", \n                        \"dynamodb:ListBackups\", \n                        \"dynamodb:ListGlobalTables\", \n                        \"dynamodb:ListStreams\", \n                        \"dynamodb:ListTables\", \n                        \"ec2:Describe*\", \n                        \"ecr:DescribeRepositories\", \n                        \"ecr:GetRepositoryPolicy\", \n                        \"ecs:Describe*\", \n                        \"ecs:List*\", \n                        \"eks:DescribeCluster\", \n                        \"eks:ListClusters\", \n                        \"elasticache:Describe*\", \n                        \"elasticbeanstalk:Describe*\", \n                        \"elasticfilesystem:DescribeFileSystems\", \n                        \"elasticloadbalancing:Describe*\", \n                        \"elasticmapreduce:Describe*\", \n                        \"elasticmapreduce:ListClusters\", \n                        \"elasticmapreduce:ListInstances\", \n                        \"es:Describe*\", \n                        \"es:ListDomainNames\", \n                        \"events:DescribeEventBus\", \n                        \"events:ListRules\", \n                        \"firehose:Describe*\", \n                        \"firehose:List*\", \n                        \"fsx:Describe*\", \n                        \"fsx:List*\", \n                        \"gamelift:ListBuilds\", \n                        \"gamelift:ListFleets\", \n                        \"glacier:DescribeVault\", \n                        \"glacier:GetVaultAccessPolicy\", \n                        \"glacier:ListVaults\", \n                        \"globalaccelerator:Describe*\", \n                        \"globalaccelerator:List*\", \n                        \"greengrass:List*\", \n                        \"guardduty:Get*\", \n                        \"guardduty:List*\", \n                        \"iam:GenerateCredentialReport\", \n                        \"iam:Get*\", \n                        \"iam:List*\", \n                        \"iam:SimulateCustomPolicy\", \n                        \"iam:SimulatePrincipalPolicy\", \n                        \"iot:Describe*\", \n                        \"iot:List*\", \n                        \"kinesis:DescribeStream\", \n                        \"kinesis:ListStreams\", \n                        \"kinesis:ListTagsForStream\", \n                        \"kinesisanalytics:ListApplications\", \n                        \"kms:Describe*\", \n                        \"kms:List*\", \n                        \"lambda:GetAccountSettings\", \n                        \"lambda:GetPolicy\", \n                        \"lambda:List*\", \n                        \"license-manager:List*\", \n                        \"logs:Describe*\", \n                        \"logs:ListTagsLogGroup\", \n                        \"machinelearning:DescribeMLModels\", \n                        \"mediaconnect:Describe*\", \n                        \"mediaconnect:List*\", \n                        \"mediastore:GetContainerPolicy\", \n                        \"mediastore:ListContainers\", \n                        \"opsworks-cm:DescribeServers\", \n                        \"organizations:List*\", \n                        \"quicksight:Describe*\", \n                        \"quicksight:List*\", \n                        \"ram:List*\", \n                        \"rds:Describe*\", \n                        \"rds:DownloadDBLogFilePortion\", \n                        \"rds:ListTagsForResource\", \n                        \"redshift:Describe*\", \n                        \"rekognition:Describe*\", \n                        \"rekognition:List*\", \n                        \"robomaker:Describe*\", \n                        \"robomaker:List*\", \n                        \"route53:Get*\", \n                        \"route53:List*\", \n                        \"route53domains:GetDomainDetail\", \n                        \"route53domains:GetOperationDetail\", \n                        \"route53domains:ListDomains\", \n                        \"route53domains:ListOperations\", \n                        \"route53domains:ListTagsForDomain\", \n                        \"route53resolver:List*\", \n                        \"s3:ListAllMyBuckets\", \n                        \"sagemaker:Describe*\", \n                        \"sagemaker:List*\", \n                        \"sdb:DomainMetadata\", \n                        \"sdb:ListDomains\", \n                        \"securityhub:Get*\", \n                        \"securityhub:List*\", \n                        \"serverlessrepo:GetApplicationPolicy\", \n                        \"serverlessrepo:List*\", \n                        \"ses:GetIdentityDkimAttributes\", \n                        \"ses:GetIdentityVerificationAttributes\", \n                        \"ses:ListIdentities\", \n                        \"ses:ListVerifiedEmailAddresses\", \n                        \"shield:Describe*\", \n                        \"shield:List*\", \n                        \"snowball:ListClusters\", \n                        \"snowball:ListJobs\", \n                        \"sns:GetTopicAttributes\", \n                        \"sns:ListSubscriptionsByTopic\", \n                        \"sns:ListTopics\", \n                        \"sqs:GetQueueAttributes\", \n                        \"sqs:ListQueues\", \n                        \"ssm:Describe*\", \n                        \"ssm:ListDocuments\", \n                        \"states:ListStateMachines\", \n                        \"storagegateway:DescribeBandwidthRateLimit\", \n                        \"storagegateway:DescribeCache\", \n                        \"storagegateway:DescribeCachediSCSIVolumes\", \n                        \"storagegateway:DescribeGatewayInformation\", \n                        \"storagegateway:DescribeMaintenanceStartTime\", \n                        \"storagegateway:DescribeNFSFileShares\", \n                        \"storagegateway:DescribeSnapshotSchedule\", \n                        \"storagegateway:DescribeStorediSCSIVolumes\", \n                        \"storagegateway:DescribeTapeArchives\", \n                        \"storagegateway:DescribeTapeRecoveryPoints\", \n                        \"storagegateway:DescribeTapes\", \n                        \"storagegateway:DescribeUploadBuffer\", \n                        \"storagegateway:DescribeVTLDevices\", \n                        \"storagegateway:DescribeWorkingStorage\", \n                        \"storagegateway:List*\", \n                        \"tag:GetResources\", \n                        \"tag:GetTagKeys\", \n                        \"transfer:Describe*\", \n                        \"transfer:List*\", \n                        \"translate:List*\", \n                        \"trustedadvisor:Describe*\", \n                        \"waf:ListWebACLs\", \n                        \"waf-regional:ListWebACLs\", \n                        \"workspaces:Describe*\"\n                    ], \n                    \"Resource\": \"*\", \n                    \"Effect\": \"Allow\"\n                }\n            ]\n}",
+            "policyName": "MySecurityAudit",
+            "userName": "Level6"
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2019-08-03T21:09:47Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "PutUserPolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "202.255.156.38",
+          "userAgent": "aws-cli/1.16.199 Python/3.7.4 Darwin/18.6.0 botocore/1.12.189",
+          "errorCode": "AccessDenied",
+          "requestParameters": null,
+          "principal": "arn:aws:iam::811596193553:user/Level6"
+        }
+      ]
+    },
+    "iam-key-quarantine-attached": {
+      "matches": 0,
+      "by_event_name": {},
+      "by_principal": {},
+      "by_error_code": {},
+      "samples": []
+    },
+    "lambda-playbook-modified": {
+      "matches": 0,
+      "by_event_name": {},
+      "by_principal": {},
+      "by_error_code": {},
+      "samples": []
+    },
+    "s3-account-public-access-block-changed": {
+      "matches": 0,
+      "by_event_name": {},
+      "by_principal": {},
+      "by_error_code": {},
+      "samples": []
+    },
+    "s3-block-public-access-removed": {
+      "matches": 0,
+      "by_event_name": {},
+      "by_principal": {},
+      "by_error_code": {},
+      "samples": []
+    },
+    "s3-bucket-policy-changed": {
+      "matches": 48,
+      "by_event_name": {
+        "PutBucketAcl": 31,
+        "PutBucketPolicy": 17
+      },
+      "by_principal": {
+        "arn:aws:iam::811596193553:root": 28,
+        "arn:aws:iam::811596193553:user/backup": 16,
+        "arn:aws:iam::811596193553:user/Level6": 3,
+        "arn:aws:iam::811596193553:user/piper": 1
+      },
+      "by_error_code": {
+        "none": 27,
+        "AccessDenied": 16,
+        "MalformedPolicy": 2,
+        "AllAccessDisabled": 1,
+        "InvalidArgument": 1,
+        "UnresolvableGrantByEmailAddress": 1
+      },
+      "samples": [
+        {
+          "eventTime": "2017-02-12T20:03:24Z",
+          "eventSource": "s3.amazonaws.com",
+          "eventName": "PutBucketPolicy",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "AWS Internal",
+          "userAgent": "[AWSCloudTrail, aws-internal/3]",
+          "errorCode": null,
+          "requestParameters": {
+            "bucketName": "flaws-logs",
+            "bucketPolicy": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "AWSCloudTrailAclCheck61327",
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "cloudtrail.amazonaws.com"
+                  },
+                  "Action": "s3:GetBucketAcl",
+                  "Resource": "arn:aws:s3:::flaws-logs"
+                },
+                {
+                  "Sid": "AWSCloudTrailWrite61327",
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "cloudtrail.amazonaws.com"
+                  },
+                  "Action": "s3:PutObject",
+                  "Resource": "arn:aws:s3:::flaws-logs/cloudtrail/AWSLogs/811596193553/*",
+                  "Condition": {
+                    "StringEquals": {
+                      "s3:x-amz-acl": "bucket-owner-full-control"
+                    }
+                  }
+                }
+              ]
+            },
+            "policy": [
+              ""
+            ]
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-02-12T21:38:25Z",
+          "eventSource": "s3.amazonaws.com",
+          "eventName": "PutBucketAcl",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "[S3Console/0.4]",
+          "errorCode": null,
+          "requestParameters": {
+            "bucketName": "level2-7b9627b6a8a8284e755ac9e450b4d9e9.flaws.cloud",
+            "AccessControlPolicy": {
+              "AccessControlList": {
+                "Grant": [
+                  {
+                    "Grantee": {
+                      "xsi:type": "CanonicalUser",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "ID": "7d79b9616666995a08fc65840d243ee59b2db2e7ae658207c69aa2ae138f6e22"
+                    },
+                    "Permission": "READ"
+                  },
+                  {
+                    "Grantee": {
+                      "xsi:type": "CanonicalUser",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "ID": "7d79b9616666995a08fc65840d243ee59b2db2e7ae658207c69aa2ae138f6e22"
+                    },
+                    "Permission": "WRITE"
+                  },
+                  {
+                    "Grantee": {
+                      "xsi:type": "CanonicalUser",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "ID": "7d79b9616666995a08fc65840d243ee59b2db2e7ae658207c69aa2ae138f6e22"
+                    },
+                    "Permission": "READ_ACP"
+                  },
+                  {
+                    "Grantee": {
+                      "xsi:type": "CanonicalUser",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "ID": "7d79b9616666995a08fc65840d243ee59b2db2e7ae658207c69aa2ae138f6e22"
+                    },
+                    "Permission": "WRITE_ACP"
+                  },
+                  {
+                    "Grantee": {
+                      "xsi:type": "Group",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "URI": "http://acs.amazonaws.com/groups/global/AllUsers"
+                    },
+                    "Permission": "READ"
+                  }
+                ]
+              },
+              "xmlns": "http://s3.amazonaws.com/doc/2006-03-01/",
+              "Owner": {
+                "DisplayName": "0xdabbad00",
+                "ID": "7d79b9616666995a08fc65840d243ee59b2db2e7ae658207c69aa2ae138f6e22"
+              }
+            },
+            "acl": [
+              ""
+            ]
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-02-12T22:19:13Z",
+          "eventSource": "s3.amazonaws.com",
+          "eventName": "PutBucketPolicy",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "[S3Console/0.4]",
+          "errorCode": null,
+          "requestParameters": {
+            "bucketName": "b5677c799b465420d8e7b0a6689a0bb0c4afbc9e.flaws.cloud",
+            "bucketPolicy": {
+              "Version": "2008-10-17",
+              "Statement": [
+                {
+                  "Sid": "AllowPublicRead",
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": "*"
+                  },
+                  "Action": "s3:GetObject",
+                  "Resource": "arn:aws:s3:::b5677c799b465420d8e7b0a6689a0bb0c4afbc9e.flaws.cloud/*"
+                }
+              ]
+            },
+            "policy": [
+              ""
+            ]
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-02-18T19:40:53Z",
+          "eventSource": "s3.amazonaws.com",
+          "eventName": "PutBucketAcl",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "[S3Console/0.4]",
+          "errorCode": null,
+          "requestParameters": {
+            "bucketName": "flaws-logs",
+            "AccessControlPolicy": {
+              "AccessControlList": {
+                "Grant": [
+                  {
+                    "Grantee": {
+                      "xsi:type": "CanonicalUser",
+                      "DisplayName": "0xdabbad00",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "ID": "7d79b9616666995a08fc65840d243ee59b2db2e7ae658207c69aa2ae138f6e22"
+                    },
+                    "Permission": "FULL_CONTROL"
+                  },
+                  {
+                    "Grantee": {
+                      "xsi:type": "Group",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "URI": "http://acs.amazonaws.com/groups/s3/LogDelivery"
+                    },
+                    "Permission": "WRITE"
+                  },
+                  {
+                    "Grantee": {
+                      "xsi:type": "Group",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "URI": "http://acs.amazonaws.com/groups/s3/LogDelivery"
+                    },
+                    "Permission": "READ_ACP"
+                  }
+                ]
+              },
+              "xmlns": "http://s3.amazonaws.com/doc/2006-03-01/",
+              "Owner": {
+                "DisplayName": "0xdabbad00",
+                "ID": "7d79b9616666995a08fc65840d243ee59b2db2e7ae658207c69aa2ae138f6e22"
+              }
+            },
+            "acl": [
+              ""
+            ]
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-02-18T19:41:33Z",
+          "eventSource": "s3.amazonaws.com",
+          "eventName": "PutBucketAcl",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "[S3Console/0.4]",
+          "errorCode": null,
+          "requestParameters": {
+            "bucketName": "flaws-logs",
+            "AccessControlPolicy": {
+              "AccessControlList": {
+                "Grant": [
+                  {
+                    "Grantee": {
+                      "xsi:type": "CanonicalUser",
+                      "DisplayName": "0xdabbad00",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "ID": "7d79b9616666995a08fc65840d243ee59b2db2e7ae658207c69aa2ae138f6e22"
+                    },
+                    "Permission": "FULL_CONTROL"
+                  },
+                  {
+                    "Grantee": {
+                      "xsi:type": "Group",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "URI": "http://acs.amazonaws.com/groups/s3/LogDelivery"
+                    },
+                    "Permission": "WRITE"
+                  },
+                  {
+                    "Grantee": {
+                      "xsi:type": "Group",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "URI": "http://acs.amazonaws.com/groups/s3/LogDelivery"
+                    },
+                    "Permission": "READ_ACP"
+                  }
+                ]
+              },
+              "xmlns": "http://s3.amazonaws.com/doc/2006-03-01/",
+              "Owner": {
+                "DisplayName": "0xdabbad00",
+                "ID": "7d79b9616666995a08fc65840d243ee59b2db2e7ae658207c69aa2ae138f6e22"
+              }
+            },
+            "acl": [
+              ""
+            ]
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-02-18T19:41:51Z",
+          "eventSource": "s3.amazonaws.com",
+          "eventName": "PutBucketAcl",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "[S3Console/0.4]",
+          "errorCode": null,
+          "requestParameters": {
+            "bucketName": "flaws-logs",
+            "AccessControlPolicy": {
+              "AccessControlList": {
+                "Grant": [
+                  {
+                    "Grantee": {
+                      "xsi:type": "CanonicalUser",
+                      "DisplayName": "0xdabbad00",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "ID": "7d79b9616666995a08fc65840d243ee59b2db2e7ae658207c69aa2ae138f6e22"
+                    },
+                    "Permission": "FULL_CONTROL"
+                  },
+                  {
+                    "Grantee": {
+                      "xsi:type": "Group",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "URI": "http://acs.amazonaws.com/groups/s3/LogDelivery"
+                    },
+                    "Permission": "WRITE"
+                  },
+                  {
+                    "Grantee": {
+                      "xsi:type": "Group",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "URI": "http://acs.amazonaws.com/groups/s3/LogDelivery"
+                    },
+                    "Permission": "READ_ACP"
+                  }
+                ]
+              },
+              "xmlns": "http://s3.amazonaws.com/doc/2006-03-01/",
+              "Owner": {
+                "DisplayName": "0xdabbad00",
+                "ID": "7d79b9616666995a08fc65840d243ee59b2db2e7ae658207c69aa2ae138f6e22"
+              }
+            },
+            "acl": [
+              ""
+            ]
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-02-24T01:55:43Z",
+          "eventSource": "s3.amazonaws.com",
+          "eventName": "PutBucketAcl",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "[S3Console/0.4]",
+          "errorCode": null,
+          "requestParameters": {
+            "bucketName": "flaws-logs",
+            "AccessControlPolicy": {
+              "AccessControlList": {
+                "Grant": [
+                  {
+                    "Grantee": {
+                      "xsi:type": "CanonicalUser",
+                      "DisplayName": "0xdabbad00",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "ID": "7d79b9616666995a08fc65840d243ee59b2db2e7ae658207c69aa2ae138f6e22"
+                    },
+                    "Permission": "FULL_CONTROL"
+                  },
+                  {
+                    "Grantee": {
+                      "xsi:type": "Group",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "URI": "http://acs.amazonaws.com/groups/s3/LogDelivery"
+                    },
+                    "Permission": "WRITE"
+                  },
+                  {
+                    "Grantee": {
+                      "xsi:type": "Group",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "URI": "http://acs.amazonaws.com/groups/s3/LogDelivery"
+                    },
+                    "Permission": "READ_ACP"
+                  }
+                ]
+              },
+              "xmlns": "http://s3.amazonaws.com/doc/2006-03-01/",
+              "Owner": {
+                "DisplayName": "0xdabbad00",
+                "ID": "7d79b9616666995a08fc65840d243ee59b2db2e7ae658207c69aa2ae138f6e22"
+              }
+            },
+            "acl": [
+              ""
+            ]
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-02-24T05:14:57Z",
+          "eventSource": "s3.amazonaws.com",
+          "eventName": "PutBucketPolicy",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "[S3Console/0.4]",
+          "errorCode": "MalformedPolicy",
+          "requestParameters": {
+            "bucketName": "level2-295510a051f3fcd006ae345973478972.flaws.cloud",
+            "bucketPolicy": {
+              "Version": "2008-10-17",
+              "Statement": [
+                {
+                  "Sid": "AllowPublicRead",
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": "*"
+                  },
+                  "Action": "s3:GetObject",
+                  "Resource": "arn:aws:s3:::flaws.cloud/*"
+                }
+              ]
+            },
+            "policy": [
+              ""
+            ]
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-02-24T05:15:28Z",
+          "eventSource": "s3.amazonaws.com",
+          "eventName": "PutBucketPolicy",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "[S3Console/0.4]",
+          "errorCode": null,
+          "requestParameters": {
+            "bucketName": "level2-295510a051f3fcd006ae345973478972.flaws.cloud",
+            "bucketPolicy": {
+              "Version": "2008-10-17",
+              "Statement": [
+                {
+                  "Sid": "AllowPublicRead",
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": "*"
+                  },
+                  "Action": "s3:GetObject",
+                  "Resource": "arn:aws:s3:::level2-295510a051f3fcd006ae345973478972.flaws.cloud/*"
+                }
+              ]
+            },
+            "policy": [
+              ""
+            ]
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        },
+        {
+          "eventTime": "2017-02-24T05:15:41Z",
+          "eventSource": "s3.amazonaws.com",
+          "eventName": "PutBucketAcl",
+          "awsRegion": "us-west-2",
+          "sourceIPAddress": "255.253.125.115",
+          "userAgent": "[S3Console/0.4]",
+          "errorCode": null,
+          "requestParameters": {
+            "bucketName": "level2-295510a051f3fcd006ae345973478972.flaws.cloud",
+            "AccessControlPolicy": {
+              "AccessControlList": {
+                "Grant": [
+                  {
+                    "Grantee": {
+                      "xsi:type": "CanonicalUser",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "ID": "7d79b9616666995a08fc65840d243ee59b2db2e7ae658207c69aa2ae138f6e22"
+                    },
+                    "Permission": "READ"
+                  },
+                  {
+                    "Grantee": {
+                      "xsi:type": "CanonicalUser",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "ID": "7d79b9616666995a08fc65840d243ee59b2db2e7ae658207c69aa2ae138f6e22"
+                    },
+                    "Permission": "WRITE"
+                  },
+                  {
+                    "Grantee": {
+                      "xsi:type": "CanonicalUser",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "ID": "7d79b9616666995a08fc65840d243ee59b2db2e7ae658207c69aa2ae138f6e22"
+                    },
+                    "Permission": "READ_ACP"
+                  },
+                  {
+                    "Grantee": {
+                      "xsi:type": "CanonicalUser",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "ID": "7d79b9616666995a08fc65840d243ee59b2db2e7ae658207c69aa2ae138f6e22"
+                    },
+                    "Permission": "WRITE_ACP"
+                  },
+                  {
+                    "Grantee": {
+                      "xsi:type": "Group",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "URI": "http://acs.amazonaws.com/groups/global/AuthenticatedUsers"
+                    },
+                    "Permission": "READ"
+                  }
+                ]
+              },
+              "xmlns": "http://s3.amazonaws.com/doc/2006-03-01/",
+              "Owner": {
+                "DisplayName": "0xdabbad00",
+                "ID": "7d79b9616666995a08fc65840d243ee59b2db2e7ae658207c69aa2ae138f6e22"
+              }
+            },
+            "acl": [
+              ""
+            ]
+          },
+          "principal": "arn:aws:iam::811596193553:root"
+        }
+      ]
+    }
+  }
+}

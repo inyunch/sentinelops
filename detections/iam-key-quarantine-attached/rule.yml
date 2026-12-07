@@ -1,0 +1,12 @@
+id: iam-key-quarantine-attached
+title: AWS attached the compromised-key quarantine policy (leaked key)
+severity: critical
+mitre:
+- T1552.001
+stratus: []
+response: 'contain-then-approve: playbooks/access_key_quarantine (phase 2)'
+status: poc
+note: Test only with this synthetic fixture. Never push a real key to GitHub.
+nist_csf:
+- DE.AE-02
+- RS.MI-01

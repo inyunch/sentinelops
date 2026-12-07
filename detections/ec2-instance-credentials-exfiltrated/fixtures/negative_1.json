@@ -1,0 +1,26 @@
+{
+  "version": "0",
+  "id": "fixture-gd",
+  "detail-type": "GuardDuty Finding",
+  "source": "aws.guardduty",
+  "account": "111122223333",
+  "time": "2026-12-05T00:00:00Z",
+  "region": "us-east-1",
+  "resources": [],
+  "detail": {
+    "schemaVersion": "2.0",
+    "accountId": "111122223333",
+    "region": "us-east-1",
+    "id": "f-1",
+    "type": "Recon:IAMUser/MaliciousIPCaller",
+    "severity": 8,
+    "resource": {
+      "resourceType": "AccessKey",
+      "accessKeyDetails": {
+        "accessKeyId": "ASIAEXAMPLEEXAMPLE00",
+        "userType": "AssumedRole",
+        "userName": "demo-instance-role"
+      }
+    }
+  }
+}

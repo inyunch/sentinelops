@@ -1,0 +1,11 @@
+id: iam-backdoor-role-trust
+title: Role created or trust policy updated outside Terraform (possible backdoor role)
+severity: medium
+mitre:
+- T1098
+stratus:
+- aws.persistence.iam-backdoor-role
+response: alert-only
+status: poc
+nist_csf:
+- DE.CM-03

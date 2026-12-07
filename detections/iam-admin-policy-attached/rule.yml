@@ -1,0 +1,12 @@
+id: iam-admin-policy-attached
+title: AdministratorAccess attached to an IAM user, group or role
+severity: high
+mitre:
+- T1098
+- T1136.003
+stratus:
+- aws.persistence.iam-create-admin-user
+response: alert-only
+nist_csf:
+- DE.CM-03
+status: poc

@@ -1,0 +1,12 @@
+id: guardduty-iam-credential-finding
+title: GuardDuty finding on IAM credentials (malicious IP, Tor, anomalous credential access)
+severity: high
+mitre:
+- T1078.004
+stratus: []
+response: alert-only
+nist_csf:
+- DE.AE-02
+status: poc
+# Issue #3: broader GuardDuty credential findings. InstanceCredentialExfiltration is left to
+# ec2-instance-credentials-exfiltrated (which contains the instance), so one finding gives one alert.

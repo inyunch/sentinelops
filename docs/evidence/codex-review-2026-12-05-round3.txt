@@ -1,0 +1,14 @@
+$ codex review --base main   # 2026-12-05, poc at 559fb1e (codex-cli 0.167.0). Final verdict only.
+I found no actionable defects in the reviewed changes. The available verification evidence reports 95 tests passing and the Terraform scan passing.
+
+$ codex exec -s read-only <adversarial IAM/Terraform prompt>   # same commit. Final answer only.
+| Severity | File:line | Finding |
+|---|---|---|
+| **P1** | [infra/modules/playbook_s3/main.tf](/C:/Repo/Github/sentinelops/infra/modules/playbook_s3/main.tf:155) | **The playbook role can be assumed by any Lambda function in this account.** Its trust policy checks `aws:SourceAccount` but does not bind assumption to the playbook function. A principal able to pass this role to a Lambda it controls can run code with the role’s permissions, bypassing the handler’s event provenance and allowlist checks, and can read or overwrite evidence under the playbook prefix. Scope the trust policy to the specific function ARN as well as the account. **ADR-0008’s trust-policy choice is insufficient.** |
+| **P1** | [infra/modules/alerts/main.tf](/C:/Repo/Github/sentinelops/infra/modules/alerts/main.tf:27) | **The KMS `aws:SourceAccount` condition can prevent EventBridge from publishing to the encrypted alert topic.** AWS documents that `aws:SourceAccount` and `aws:SourceArn` conditions are unsupported for EventBridge-to-encrypted-SNS topics. Matching events may therefore fail at KMS authorization and never reach the alert topic. Remove that condition for the EventBridge key grant, following AWS’s EventBridge guidance; retain appropriate scoping where supported. This is a correctness and alert-availability issue. [AWS SNS guidance](https://docs.aws.amazon.com/sns/latest/dg/sns-key-management.html) |
+
+**No finding** in the reviewed code for the playbook Lambda permission’s rule ARN and source-account restriction; the handler’s source, event-name, and account checks; the `s3:ResourceAccount` constraint on target bucket actions; evidence-prefix scoping; the role’s KMS and encrypted-DLQ grants; or the CloudWatch Logs encryption-context scope.
+
+**ADR-0007:** the account-root `kms:*` and key-policy `Resource: "*"` grants are deliberate key-policy patterns and do not, by themselves, grant a non-admin principal key access. I found no separate issue with that choice. The alert key’s EventBridge condition is a distinct issue described above.
+
+Review was read-only; no files were modified.

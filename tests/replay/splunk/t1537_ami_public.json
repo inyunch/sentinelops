@@ -1,0 +1,55 @@
+{
+  "eventVersion": "1.08",
+  "userIdentity": {
+    "type": "AssumedRole",
+    "principalId": "AROAYTOGP2RLDF6WP4HD6:redacted-email",
+    "arn": "arn:aws:sts::111111111111:assumed-role/AWSReservedSSO_SPLKAdministratorAccess_d9ce1347d0a6dd3f/redacted-email",
+    "accountId": "111111111111",
+    "accessKeyId": "REDACTED",
+    "sessionContext": {
+      "sessionIssuer": {
+        "type": "Role",
+        "principalId": "AROAYTOGP2RLDF6WP4HD6",
+        "arn": "arn:aws:iam::111111111111:role/aws-reserved/sso.amazonaws.com/us-west-2/AWSReservedSSO_SPLKAdministratorAccess_d9ce1347d0a6dd3f",
+        "accountId": "111111111111",
+        "userName": "AWSReservedSSO_SPLKAdministratorAccess_d9ce1347d0a6dd3f"
+      },
+      "webIdFederationData": {},
+      "attributes": {
+        "creationDate": "2023-03-23T19:27:44Z",
+        "mfaAuthenticated": "false"
+      }
+    }
+  },
+  "eventTime": "2023-03-23T21:45:16Z",
+  "eventSource": "ec2.amazonaws.com",
+  "eventName": "ModifyImageAttribute",
+  "awsRegion": "us-west-2",
+  "sourceIPAddress": "72.135.245.10",
+  "userAgent": "AWS Internal",
+  "requestParameters": {
+    "imageId": "ami-0a2011b9052129617",
+    "launchPermission": {
+      "add": {
+        "items": [
+          {
+            "group": "all"
+          }
+        ]
+      }
+    },
+    "attributeType": "launchPermission"
+  },
+  "responseElements": {
+    "requestId": "82e0504c-afc7-4b1f-8b26-0bf11ad67f8e",
+    "_return": true
+  },
+  "requestID": "82e0504c-afc7-4b1f-8b26-0bf11ad67f8e",
+  "eventID": "c2a648ae-06de-476f-b1d1-b31c96ef7c4b",
+  "readOnly": false,
+  "eventType": "AwsApiCall",
+  "managementEvent": true,
+  "recipientAccountId": "111111111111",
+  "eventCategory": "Management",
+  "sessionCredentialFromConsole": "true"
+}

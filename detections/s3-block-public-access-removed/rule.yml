@@ -1,0 +1,11 @@
+id: s3-block-public-access-removed
+title: S3 Block Public Access removed from a bucket
+severity: high
+mitre:
+- T1530
+stratus: []
+response: 'auto-remediate: playbooks/s3_public_access'
+status: poc
+nist_csf:
+- DE.CM-09
+- RS.MI-01

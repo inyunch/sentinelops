@@ -1,0 +1,15 @@
+{
+  "source": [
+    "aws.guardduty"
+  ],
+  "detail-type": [
+    "GuardDuty Finding"
+  ],
+  "detail": {
+    "type": [
+      {
+        "prefix": "UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration"
+      }
+    ]
+  }
+}

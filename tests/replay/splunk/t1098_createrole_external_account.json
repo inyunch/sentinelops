@@ -1,0 +1,22 @@
+{
+  "eventSource": "iam.amazonaws.com",
+  "eventName": "CreateRole",
+  "requestParameters": {
+    "assumeRolePolicyDocument": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"sts:AssumeRole\",\"Principal\":{\"AWS\":\"arn:aws:iam::900000000001:root\"}}]}",
+    "roleName": "test-role-0001"
+  },
+  "eventTime": "2026-11-11T14:43:58Z",
+  "recipientAccountId": "900000000002",
+  "responseElements": {
+    "role": {
+      "arn": "arn:aws:iam::900000000002:role/test-role-0001"
+    }
+  },
+  "userIdentity": {
+    "type": "AssumedRole",
+    "accountId": "900000000002",
+    "arn": "arn:aws:sts::900000000002:assumed-role/test-actor-0001/test-session-0001"
+  },
+  "sourceIPAddress": "192.0.2.1",
+  "eventID": "4f5bd5bb-0433-4573-8d8c-1db7fd4ebf9d"
+}

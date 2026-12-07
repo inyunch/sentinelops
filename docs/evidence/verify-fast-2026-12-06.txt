@@ -1,0 +1,15 @@
+$ make verify-fast   # 2026-12-06T12:59:44Z, branch poc, Windows Git Bash, venv not activated (Makefile uses .venv)
+All checks passed!
+........................................................................ [ 31%]
+.ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss... [ 63%]
+........................................................................ [ 94%]
+............                                                             [100%]
+160 passed, 68 skipped in 23.53s
+terraform scan results:
+
+Passed checks: 111, Failed checks: 0, Skipped checks: 16
+
+[90m8:00AM[0m [32mINF[0m [1m17 commits scanned.[0m
+[90m8:00AM[0m [32mINF[0m [1mscanned ~396805 bytes (396.80 KB) in 745ms[0m
+[90m8:00AM[0m [32mINF[0m [1mno leaks found[0m
+exit=0
