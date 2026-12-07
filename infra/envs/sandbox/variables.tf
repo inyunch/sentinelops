@@ -27,3 +27,15 @@ variable "allowlisted_buckets" {
   type        = list(string)
   default     = []
 }
+
+variable "evidence_force_destroy" {
+  description = "Same-day teardown only: let destroy delete the non-empty evidence bucket."
+  type        = bool
+  default     = false
+}
+
+variable "demo_target_bucket" {
+  description = "Create a private test bucket for the scripted DeleteBucketPublicAccessBlock run (docs/runbook-deploy.md)."
+  type        = bool
+  default     = false
+}

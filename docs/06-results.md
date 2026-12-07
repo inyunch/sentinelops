@@ -1,6 +1,6 @@
 # SentinelOps — Results (POC)
 
-Evidence: `docs/evidence/verify-fast-2026-12-05.txt` (command `make verify-fast`, moto backend, Windows Git Bash, Python 3.12.10, 2026-12-05). Earlier POC run: `docs/evidence/poc-verify-fast.txt`.
+Evidence: `docs/evidence/verify-fast-2026-12-06.txt` (command `make verify-fast`, moto backend, Windows Git Bash, Python 3.12.10, 2026-12-06). Earlier POC run: `docs/evidence/poc-verify-fast.txt`.
 
 | Requirement | Result | Evidence |
 |---|---|---|
@@ -14,7 +14,7 @@ Evidence: `docs/evidence/verify-fast-2026-12-05.txt` (command `make verify-fast`
 | AC11 SCP-denied StopLogging matches | pass | cloudtrail-logging-stopped/fixtures/positive_3.json |
 | AC12 labeled attack replay | 11 real Splunk samples match as labeled; read-only rule state checked | test_replay.py |
 | AC13 false-positive budget | 171 matches in 1,939,207 events (16 rules), all labeled; 1 false positive tuned | flaws-fp-budget.json, below |
-| Totals | 160 passed, 68 skipped, ruff clean, checkov 104/0/13, tflint clean, gitleaks: no leaks | verify-fast-2026-12-05.txt |
+| Totals | 160 passed, 68 skipped, ruff clean, checkov 111/0/16, tflint clean, gitleaks: no leaks | verify-fast-2026-12-06.txt |
 
 Found during the POC: the matcher did not match an object pattern against an array of objects (EBS snapshot share). Fixed in code; the positive fixture caught it.
 

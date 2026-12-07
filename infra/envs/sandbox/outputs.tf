@@ -12,3 +12,13 @@ output "playbook_function_name" {
   description = "S3 Block Public Access playbook Lambda."
   value       = module.playbook_s3.function_name
 }
+
+output "evidence_bucket" {
+  description = "Where the playbook writes before-state evidence."
+  value       = module.playbook_s3.evidence_bucket
+}
+
+output "demo_target_bucket" {
+  description = "Test bucket for the scripted run (empty when demo_target_bucket = false)."
+  value       = one(aws_s3_bucket.demo_target[*].bucket)
+}

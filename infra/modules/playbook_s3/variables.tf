@@ -44,3 +44,9 @@ variable "tags" {
   description = "Common tags: Project, Owner, Env, CostCenter."
   type        = map(string)
 }
+
+variable "evidence_force_destroy" {
+  description = "Allow terraform destroy to delete a non-empty evidence bucket. Keep false; set true only for a same-day teardown (docs/runbook-deploy.md)."
+  type        = bool
+  default     = false
+}

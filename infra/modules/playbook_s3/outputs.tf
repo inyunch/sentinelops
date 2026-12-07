@@ -12,3 +12,8 @@ output "role_arn" {
   description = "Playbook execution role."
   value       = aws_iam_role.playbook.arn
 }
+
+output "key_arn" {
+  description = "Playbook CMK (also encrypts the optional demo target bucket)."
+  value       = aws_kms_key.playbook.arn
+}
