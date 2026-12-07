@@ -32,7 +32,6 @@ jobs:
   terraform:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    if: ${{ hashFiles('infra/**/*.tf') != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
