@@ -1,0 +1,2 @@
+$ codex review --base origin/main   # 2026-12-07, branch detect-playbook-tamper at 42d429b (codex-cli 0.167.0). Final verdict only.
+The added detection patterns, fixtures, replay cases, and `$or` matcher support are consistent with the existing rule deployment and test approach. I found no actionable defect in the changes.
