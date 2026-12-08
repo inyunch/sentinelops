@@ -1,0 +1,15 @@
+$ make verify-fast   # 2026-12-07, branch detect-playbook-tamper (issue #4)
+All checks passed!
+........................................................................ [ 25%]
+.....................sssssssssssssssssssssssssssssssssssssssssssssssssss [ 50%]
+sssssssssssssssssssssssssssssssssssss................................... [ 75%]
+.....................................................................    [100%]
+197 passed, 88 skipped in 14.84s
+terraform scan results:
+
+Passed checks: 111, Failed checks: 0, Skipped checks: 16
+
+7:54PM INF 21 commits scanned.
+7:54PM INF scanned ~433685 bytes (433.68 KB) in 654ms
+7:54PM INF no leaks found
+exit=0

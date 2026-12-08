@@ -1,7 +1,7 @@
 {
   "source": "https://summitroute.com/downloads/flaws_cloudtrail_logs.tar",
   "sha256": "f26c2b8da56bb00d695a57f00f86208117582b9216bb52424d68e718ca2a96aa",
-  "run_date": "2026-12-05",
+  "run_date": "2026-12-07",
   "command": "make fp-budget",
   "account_id": "811596193553",
   "chunks_scanned": 20,
@@ -730,6 +730,13 @@
         }
       ]
     },
+    "eventbridge-detection-rule-tampered": {
+      "matches": 0,
+      "by_event_name": {},
+      "by_principal": {},
+      "by_error_code": {},
+      "samples": []
+    },
     "guardduty-iam-credential-finding": {
       "matches": 0,
       "by_event_name": {},
@@ -1075,6 +1082,13 @@
       ]
     },
     "iam-key-quarantine-attached": {
+      "matches": 0,
+      "by_event_name": {},
+      "by_principal": {},
+      "by_error_code": {},
+      "samples": []
+    },
+    "kms-key-disabled-or-policy-changed": {
       "matches": 0,
       "by_event_name": {},
       "by_principal": {},

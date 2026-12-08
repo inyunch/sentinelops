@@ -28,6 +28,6 @@ flowchart LR
 
 **POC test backends:** moto in CI, the AWS Emulator on the owner's machine. Neither can prove IAM denials. See ADR-0002.
 
-**POC built on this branch:** `src/sentinelops/pattern.py`, `rules.py`, `playbooks/s3_public_access.py`, plus 16 rules under `detections/` and the attack set in `detections/coverage.yml`. Terraform for the budget, the rules and the S3 playbook Lambda is in `infra/` (validated, not planned or deployed; ADR-0008).
+**POC built on this branch:** `src/sentinelops/pattern.py`, `rules.py`, `playbooks/s3_public_access.py`, plus 18 rules under `detections/` and the attack set in `detections/coverage.yml`. Terraform for the budget, the rules and the S3 playbook Lambda is in `infra/` (validated, not planned or deployed; ADR-0008).
 
 Well-Architected review (docs/wa-review.md): TBD (run aws-well-architected-review once Terraform exists).
