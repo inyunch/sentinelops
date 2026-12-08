@@ -1,7 +1,9 @@
-# Extend the default rules; allow only AWS documentation-style example keys used in test fixtures.
+# Extend the default rules; allow only AWS documentation-style example keys used in test fixtures,
+# and the one KMS key id (an identifier, not a secret) in the Splunk replay samples (issue #4).
 [extend]
 useDefault = true
 
 [allowlist]
-description = "Fake example access key IDs in fixtures and tests (AKIA/ASIA + EXAMPLE)"
-regexes = ['''(AKIA|ASIA)EXAMPLE[A-Z0-9]*''']
+description = "Fake example access key IDs (AKIA/ASIA + EXAMPLE); KMS key id in tests/replay/splunk/t1486_kms_*.json"
+# Exact values only: global allowlist conditions are OR'd in gitleaks 8.21, so a path entry would exempt a whole folder.
+regexes = ['''(AKIA|ASIA)EXAMPLE[A-Z0-9]*''', '''f2a82583-a7d3-4c92-8787-fe2baab1cee1''']
