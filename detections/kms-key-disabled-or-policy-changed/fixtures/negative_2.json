@@ -1,0 +1,24 @@
+{
+  "version": "0",
+  "id": "fixture-key-enabled",
+  "detail-type": "AWS API Call via CloudTrail",
+  "source": "aws.kms",
+  "account": "111122223333",
+  "time": "2026-12-07T00:00:00Z",
+  "region": "us-east-1",
+  "resources": [],
+  "detail": {
+    "eventVersion": "1.09",
+    "eventSource": "kms.amazonaws.com",
+    "eventName": "EnableKey",
+    "awsRegion": "us-east-1",
+    "sourceIPAddress": "198.51.100.7",
+    "userIdentity": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::111122223333:user/demo"
+    },
+    "requestParameters": {
+      "keyId": "arn:aws:kms:us-east-1:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab"
+    }
+  }
+}

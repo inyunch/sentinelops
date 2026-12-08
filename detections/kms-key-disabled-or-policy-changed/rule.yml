@@ -1,0 +1,17 @@
+id: kms-key-disabled-or-policy-changed
+title: KMS key disabled, scheduled for deletion or its key policy replaced outside Terraform
+severity: high
+mitre:
+- T1562.001
+- T1485
+stratus: []
+response: alert-only
+nist_csf:
+- DE.CM-09
+status: poc
+# Issue #4: the S3 playbook's CMK encrypts its environment, logs, DLQ and evidence bucket, and the
+# alerts CMK encrypts the SNS topic. Disabling either key (or locking callers out via the key policy)
+# stops remediation and alerting. Key ids are random until apply, so the pattern cannot name them:
+# it watches every key in the account. Every key here comes from terraform-ci, so any other caller
+# breaks the no-click-ops rule and is worth an alert. The planned SCP denies these calls to everyone
+# but terraform-ci (phase 2).

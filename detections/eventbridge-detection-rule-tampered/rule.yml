@@ -1,0 +1,18 @@
+id: eventbridge-detection-rule-tampered
+title: SentinelOps detection rule disabled, deleted, rewritten or retargeted outside Terraform
+severity: high
+mitre:
+- T1562.001
+stratus: []
+response: alert-only
+nist_csf:
+- DE.CM-09
+status: poc
+# Issue #4: every detection and playbook trigger is an EventBridge rule named sentinelops-<id>. Turning
+# one off (DisableRule, DeleteRule), rewriting its pattern (PutRule) or unhooking or redirecting its
+# target (RemoveTargets; PutTargets with an existing target id replaces that target) blinds the rule
+# without touching the resource it watches. CloudTrail logs the rule as requestParameters.name for
+# *Rule calls and requestParameters.rule for *Targets calls, hence the $or.
+# Blind spot: DisableRule on this rule itself can disable it before its own event arrives. DeleteRule
+# needs RemoveTargets first (unless force), which this rule still sees. The planned SCP denies these
+# calls to everyone but terraform-ci (phase 2).

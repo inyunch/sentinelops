@@ -1,5 +1,5 @@
 id: lambda-playbook-modified
-title: SentinelOps playbook Lambda code or configuration changed outside Terraform
+title: SentinelOps playbook Lambda changed, throttled, deleted or unhooked outside Terraform
 severity: high
 mitre:
 - T1562.001
@@ -11,3 +11,7 @@ status: poc
 # Issue #2 (allowlist integrity): ALLOWLISTED_BUCKETS and DRY_RUN live in the playbook's environment.
 # A change outside terraform-ci could exempt a bucket or turn remediation off. CloudTrail names Lambda
 # API calls with a version suffix (UpdateFunctionConfiguration20150331v2), hence the prefixes.
+# Issue #4: remediation also stops if the function is throttled (PutFunctionConcurrency, e.g. to 0),
+# deleted (DeleteFunction; the prefix also covers DeleteFunctionConcurrency, DeleteFunctionEventInvokeConfig
+# and DeleteFunctionUrlConfig) or loses the permission that lets EventBridge invoke it (RemovePermission).
+# Lambda accepts the name, the full ARN or the partial ARN (<account>:function:<name>); all three are matched.

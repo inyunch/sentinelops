@@ -1,0 +1,49 @@
+{
+  "source": [
+    "aws.events"
+  ],
+  "detail-type": [
+    "AWS API Call via CloudTrail"
+  ],
+  "detail": {
+    "eventSource": [
+      "events.amazonaws.com"
+    ],
+    "eventName": [
+      "DisableRule",
+      "DeleteRule",
+      "PutRule",
+      "RemoveTargets",
+      "PutTargets"
+    ],
+    "$or": [
+      {
+        "requestParameters": {
+          "name": [
+            {
+              "prefix": "sentinelops-"
+            }
+          ]
+        }
+      },
+      {
+        "requestParameters": {
+          "rule": [
+            {
+              "prefix": "sentinelops-"
+            }
+          ]
+        }
+      }
+    ],
+    "userIdentity": {
+      "arn": [
+        {
+          "anything-but": {
+            "prefix": "arn:aws:sts::111122223333:assumed-role/terraform-ci/"
+          }
+        }
+      ]
+    }
+  }
+}
