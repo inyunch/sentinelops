@@ -29,8 +29,8 @@ flowchart LR
   R --> CI[CI: fixtures, real-data replay,<br/>checkov, gitleaks]
   CI -->|Terraform: one EventBridge rule per rule| EB
   subgraph AWS[Sandbox account, us-east-1]
-    API[AWS API calls] --> CT[CloudTrail]
-    GD[GuardDuty findings] --> EB
+    API[AWS API calls] --> CT[CloudTrail trail<br/>not in Terraform yet, #5]
+    GD[GuardDuty findings<br/>phase 2, not built] --> EB
     CT --> EB[EventBridge rules]
     EB --> SNS[SNS alert topic<br/>CMK-encrypted]
     EB -->|Block Public Access removed| PB[S3 playbook Lambda<br/>dry-run first, allowlist,<br/>provenance check]
@@ -40,9 +40,10 @@ flowchart LR
   end
 ```
 - **Rules as code:** each rule is a Sigma-style `rule.yml` (MITRE, NIST CSF 2.0, response level) plus the exact EventBridge pattern that gets deployed ([ADR-0001](docs/adr/0001-detection-rule-format.md)).
-- **Response levels:** auto-fix only for S3 Block Public Access; keys and instances are contained and wait for approval; everything else alerts ([ADR-0006](docs/adr/0006-response-automation-levels.md)).
+- **Response levels:** auto-fix only for S3 Block Public Access (built); everything else alerts. Containing keys and instances, then waiting for approval, is designed but not built ([ADR-0006](docs/adr/0006-response-automation-levels.md)).
+- **Tamper alerts:** turning the playbook off (throttle, delete, unhook), disabling or retargeting any `sentinelops-*` rule, or disabling a KMS key outside `terraform-ci` raises an alert ([#4](https://github.com/inyunch/sentinelops/issues/4)).
 - **Playbook Lambda:** least-privilege role bound to the function, dedicated CMK, starts in dry-run ([ADR-0008](docs/adr/0008-s3-playbook-lambda.md)).
-- **Scope:** 4 accounts in plain Terraform ([ADR-0003](docs/adr/0003-accounts-and-terraform.md)), one Region ([ADR-0004](docs/adr/0004-single-region.md)), detection services chosen for cost ([ADR-0005](docs/adr/0005-detection-services-scope.md)).
+- **Scope:** built so far: one sandbox account. Designed: 4 accounts in plain Terraform ([ADR-0003](docs/adr/0003-accounts-and-terraform.md)), one Region ([ADR-0004](docs/adr/0004-single-region.md)), detection services chosen for cost ([ADR-0005](docs/adr/0005-detection-services-scope.md)).
 - Full design and options compared: [`docs/04-architecture.md`](docs/04-architecture.md); threat model: [`docs/05-threat-model.md`](docs/05-threat-model.md).
 
 ## How to run
@@ -59,20 +60,20 @@ make fp-budget               # optional: downloads ~240 MB of public CloudTrail 
 ```bash
 make setup && make verify-fast
 ```
-Expected output, excerpt from [`docs/evidence/verify-fast-2026-12-06.txt`](docs/evidence/verify-fast-2026-12-06.txt):
+Expected output, excerpt from [`docs/evidence/verify-fast-2026-12-07.txt`](docs/evidence/verify-fast-2026-12-07.txt):
 ```
 All checks passed!
-160 passed, 68 skipped in 23.53s
+197 passed, 88 skipped in 14.84s
 terraform scan results:
 Passed checks: 111, Failed checks: 0, Skipped checks: 16
 INF no leaks found
 exit=0
 ```
-The 68 skipped tests are the `TestEventPattern` checks, which need the AWS Emulator or an account. Then, to see a rule fire on real attack data:
+The 88 skipped tests are the `TestEventPattern` checks, one per fixture,, which need the AWS Emulator or an account. Then, to see a rule fire on real attack data:
 ```bash
 .venv/bin/python -m pytest -q tests/test_replay.py   # Windows: .venv/Scripts/python
 ```
-And the false-positive scan (about 10 minutes, low memory); excerpt from [`docs/evidence/flaws-fp-budget.json`](docs/evidence/flaws-fp-budget.json):
+And the false-positive scan (streams the archive one chunk at a time); excerpt from [`docs/evidence/flaws-fp-budget.json`](docs/evidence/flaws-fp-budget.json):
 ```
 "command": "make fp-budget",
 "chunks_scanned": 20,
@@ -91,21 +92,22 @@ And the false-positive scan (about 10 minutes, low memory); excerpt from [`docs/
 A $30 AWS Budgets alert (50/80/100%) is in Terraform. Per-day cost for a one-day deploy: [`docs/runbook-deploy.md`](docs/runbook-deploy.md).
 
 ## Results
-Measured offline on 2026-12-05 and 2026-12-06. Each number links to its evidence. Phase 2 numbers (coverage, detection time, remediation time, real cost) are **TBD (not measured)**.
+Measured offline from 2026-12-05 to 2026-12-07. Each number links to its evidence. Phase 2 numbers (coverage, detection time, remediation time, real cost) are **TBD (not measured)**.
 
 | Result | Number | Data | Evidence |
 |---|---|---|---|
-| Test suite | 160 passed, 68 skipped, checkov 111 passed / 0 failed | moto (simulated AWS) | [verify-fast output](docs/evidence/verify-fast-2026-12-06.txt) |
-| Rules and fixtures | 16 rules, 68 fixtures (36 positive, 32 negative), all as expected | **synthetic** events written for each rule | [`detections/`](detections), [`tests/test_detections.py`](tests/test_detections.py) |
-| Labeled attack replay | 14 of 14 labeled checks pass on 13 recorded CloudTrail events, 8 rules | **simulated** attacks recorded by Splunk ([attack_data](https://github.com/splunk/attack_data), Apache-2.0) | [manifest](tests/replay/splunk/manifest.yml), [`tests/test_replay.py`](tests/test_replay.py) |
-| False-positive budget | 171 alerts in 1,939,207 events: 122 attack activity, 49 expected admin noise, **0 false positives** after 1 rule fix | real CloudTrail from flaws.cloud, a public attack-training site | [`flaws-fp-budget.json`](docs/evidence/flaws-fp-budget.json), [labels](docs/06-results.md#false-positive-budget-on-real-world-noise-flawscloud) |
+| Test suite | 197 passed, 88 skipped, checkov 111 passed / 0 failed | moto (simulated AWS) | [verify-fast output](docs/evidence/verify-fast-2026-12-07.txt) |
+| Rules and fixtures | 18 rules, 88 fixtures (48 positive, 40 negative), all as expected | **synthetic** events written for each rule | [`detections/`](detections), [`tests/test_detections.py`](tests/test_detections.py) |
+| Labeled attack replay | 19 of 19 labeled checks pass on 18 recorded CloudTrail events, 10 rules | **simulated** attacks recorded by Splunk ([attack_data](https://github.com/splunk/attack_data), Apache-2.0) | [manifest](tests/replay/splunk/manifest.yml), [`tests/test_replay.py`](tests/test_replay.py) |
+| False-positive budget | 171 alerts in 1,939,207 events (18 rules): 122 attack activity, 49 expected admin noise, **0 false positives** after 1 rule fix | real CloudTrail from flaws.cloud, a public attack-training site | [`flaws-fp-budget.json`](docs/evidence/flaws-fp-budget.json), [labels](docs/06-results.md#false-positive-budget-on-real-world-noise-flawscloud) |
 | Bugs caught before deploy | e.g. a read-only rule that could never fire, alerts blocked by a KMS condition, a role usable by any Lambda | replay and Codex reviews | [`docs/06-results.md`](docs/06-results.md), [Codex round 3](docs/evidence/codex-review-2026-12-05-round3.txt) |
 
 Full results and labels: [`docs/06-results.md`](docs/06-results.md). Retrospective: [`docs/07-retro.md`](docs/07-retro.md).
 
-## Next steps
-1. Deploy once to a sandbox account and tear down the same day ([`docs/runbook-deploy.md`](docs/runbook-deploy.md)); measure detection and remediation time.
-2. Run the 10-item Stratus Red Team attack set and report coverage (target ≥ 9 of 10).
-3. Detect the other ways to switch the playbook off ([#4](https://github.com/inyunch/sentinelops/issues/4)); key and EC2 containment playbooks (phase 2).
+## Next steps (Phase 2, not built yet)
+1. Add a CloudTrail trail to the Terraform ([#5](https://github.com/inyunch/sentinelops/issues/5)). Without one, EventBridge receives no CloudTrail API events, so this blocks the deploy.
+2. Deploy once to a sandbox account and tear down the same day ([`docs/runbook-deploy.md`](docs/runbook-deploy.md)); measure detection and remediation time, and run the 88 `TestEventPattern` checks.
+3. Run the 10-item Stratus Red Team attack set and report coverage (target ≥ 9 of 10).
+4. Not built yet: the 4-account organization with SCPs and an RCP; GuardDuty, Security Hub CSPM and Config; the key and EC2 containment playbooks; Bedrock triage notes; conftest policies on the plan (`policy/` is empty).
 
 Current state and open decisions: [`docs/STATUS.md`](docs/STATUS.md).
