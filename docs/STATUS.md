@@ -23,6 +23,7 @@ Last updated: 2026-12-07 (branch detect-playbook-tamper: issue #4, claim audit, 
 - Tamper rules alert on the owner's own SSO apply/destroy (not terraform-ci). Keep as is (no click-ops principle), or deploy via terraform-ci only?
 - PR/FAQ: kept as the target-state press release with a "Built vs. designed" banner + Next steps, rather than rewritten in future tense. OK?
 - Still open: attack set D10 (10 items, target 9); ebs-snapshot-shared-externally alert-only; iam-backdoor-role-trust service-role noise (#3).
+- gitleaks: CI pins 8.21.2, local has 8.30.1 (diverged on PR #6). Pin one version for both? Needs a `.github/workflows/` change (docs/harness-log.md).
 - Stale local branch `ci-workflow` is not merged into main (its CI commit was redone on poc); delete it?
 
 ## Verified facts (with evidence)
@@ -39,4 +40,4 @@ Last updated: 2026-12-07 (branch detect-playbook-tamper: issue #4, claim audit, 
 - 2026-12-05 | poc | issues #2/#3, playbook Lambda Terraform, Codex P1s (role bound to function, alert key) | ffbdd0b, 559fb1e +
 - 2026-12-06 | poc | README, 07-retro, runbook-deploy, resume-bullets; demo bucket + force_destroy toggles | 204f530
 - 2026-12-06 | poc | CI pushed and green; PR #1 merged into main | 559dbc6
-- 2026-12-07 | detect-playbook-tamper | issue #4 rules, $or matcher, claim audit, runbook 2b/3d, issue #5 | (this PR)
+- 2026-12-07 | detect-playbook-tamper | issue #4 rules, $or matcher, claim audit, runbook 2b/3d, issue #5 | PR #6
