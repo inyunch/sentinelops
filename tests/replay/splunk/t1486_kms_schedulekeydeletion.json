@@ -1,0 +1,52 @@
+{
+  "eventVersion": "1.08",
+  "userIdentity": {
+    "type": "AssumedRole",
+    "principalId": "AROAIJIESMXKGCJRCTPR6:redacted-email",
+    "arn": "arn:aws:sts::111111111111:assumed-role/okta_adm_role/redacted-email",
+    "accountId": "111111111111",
+    "accessKeyId": "REDACTED",
+    "sessionContext": {
+      "sessionIssuer": {
+        "type": "Role",
+        "principalId": "AROAIJIESMXKGCJRCTPR6",
+        "arn": "arn:aws:iam::111111111111:role/okta_adm_role",
+        "accountId": "111111111111",
+        "userName": "okta_adm_role"
+      },
+      "webIdFederationData": {},
+      "attributes": {
+        "mfaAuthenticated": "false",
+        "creationDate": "2021-01-11T09:03:18Z"
+      }
+    }
+  },
+  "eventTime": "2021-01-11T11:18:59Z",
+  "eventSource": "kms.amazonaws.com",
+  "eventName": "ScheduleKeyDeletion",
+  "awsRegion": "us-west-2",
+  "sourceIPAddress": "95.90.199.65",
+  "userAgent": "aws-internal/3 aws-sdk-java/1.11.893 Linux/4.9.230-0.1.ac.223.84.332.metal1.x86_64 OpenJDK_64-Bit_Server_VM/25.272-b10 java/1.8.0_272 vendor/Oracle_Corporation",
+  "requestParameters": {
+    "pendingWindowInDays": 7,
+    "keyId": "f2a82583-a7d3-4c92-8787-fe2baab1cee1"
+  },
+  "responseElements": {
+    "keyId": "arn:aws:kms:us-west-2:111111111111:key/f2a82583-a7d3-4c92-8787-fe2baab1cee1",
+    "deletionDate": "Jan 18, 2021, 11:18:59 AM"
+  },
+  "requestID": "7fa7a926-a548-407f-9b78-7175087a30be",
+  "eventID": "e7495da9-8fb5-4525-aced-0b9343a4bf96",
+  "readOnly": false,
+  "resources": [
+    {
+      "accountId": "111111111111",
+      "type": "AWS::KMS::Key",
+      "ARN": "arn:aws:kms:us-west-2:111111111111:key/f2a82583-a7d3-4c92-8787-fe2baab1cee1"
+    }
+  ],
+  "eventType": "AwsApiCall",
+  "managementEvent": true,
+  "eventCategory": "Management",
+  "recipientAccountId": "111111111111"
+}
