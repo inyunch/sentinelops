@@ -22,3 +22,8 @@ output "demo_target_bucket" {
   description = "Test bucket for the scripted run (empty when demo_target_bucket = false)."
   value       = one(aws_s3_bucket.demo_target[*].bucket)
 }
+
+output "cloudtrail_trail_arn" {
+  description = "Trail that feeds CloudTrail API events to EventBridge (issue #5)."
+  value       = module.cloudtrail.trail_arn
+}
