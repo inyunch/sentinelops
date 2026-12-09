@@ -1,0 +1,25 @@
+{
+  "version": "0",
+  "id": "fixture-invoke-permission-removed",
+  "detail-type": "AWS API Call via CloudTrail",
+  "source": "aws.lambda",
+  "account": "111122223333",
+  "time": "2026-12-07T00:00:00Z",
+  "region": "us-east-1",
+  "resources": [],
+  "detail": {
+    "eventVersion": "1.09",
+    "eventSource": "lambda.amazonaws.com",
+    "eventName": "RemovePermission20150331v2",
+    "awsRegion": "us-east-1",
+    "sourceIPAddress": "198.51.100.7",
+    "userIdentity": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::111122223333:user/demo"
+    },
+    "requestParameters": {
+      "functionName": "sentinelops-playbook-s3-public-access",
+      "statementId": "AllowBlockPublicAccessRule"
+    }
+  }
+}

@@ -1,20 +1,21 @@
 # SentinelOps — Results (POC)
 
-Evidence: `docs/evidence/verify-fast-2026-12-06.txt` (command `make verify-fast`, moto backend, Windows Git Bash, Python 3.12.10, 2026-12-06). Earlier POC run: `docs/evidence/poc-verify-fast.txt`.
+Evidence: `docs/evidence/verify-fast-2026-12-07.txt` (command `make verify-fast`, moto backend, Windows Git Bash, Python 3.12.10, 2026-12-07). Earlier runs: `verify-fast-2026-12-06.txt`, `poc-verify-fast.txt`.
 
 | Requirement | Result | Evidence |
 |---|---|---|
-| AC1–AC2 rules + fixtures | 16 rules, 68 fixtures (36 positive, 32 negative), all pass the offline matcher; every rule has a NIST CSF 2.0 Detect/Respond ID; every CloudTrail rule pins its eventSource | test_detections.py |
-| AC3 TestEventPattern agreement | 68 tests **skipped**: moto does not implement it, and the AWS Emulator is not installed on this machine. Run against the emulator or a sandbox | run-with-aws-emulator.md |
+| AC1–AC2 rules + fixtures | 18 rules, 88 fixtures (48 positive, 40 negative), all pass the offline matcher; every rule has a NIST CSF 2.0 Detect/Respond ID; every CloudTrail rule pins its eventSource | test_detections.py |
+| AC3 TestEventPattern agreement | 88 tests **skipped**: moto does not implement it, and the AWS Emulator is not installed on this machine. Run against the emulator or a sandbox | run-with-aws-emulator.md, runbook-deploy.md step 2b |
 | AC4–AC8, AC6b S3 playbook | dry-run default, remediation, allowlist needs tag AND Terraform list, before-state evidence, idempotency, CMK evidence, resume after a failed remediation, events without an id rejected: pass | test_s3_playbook.py |
 | AC14 playbook provenance, malformed events, CMK required | wrong source/account/eventName, malformed detail, missing CMK: rejected, nothing changed, RejectedEvents logged: pass | test_s3_playbook.py |
 | AC15 playbook role = code | every S3 call granted, nothing extra, no wildcard action, evidence actions on the playbook prefix only: pass | test_playbook_iam.py |
 | AC9 unsupported operator raises | pass | test_detections.py |
 | AC10 attack set (D10) | 10 items defined; 9 map to rules that list them, 1 documented gap; all three playbooks exercised: pass | test_coverage.py |
 | AC11 SCP-denied StopLogging matches | pass | cloudtrail-logging-stopped/fixtures/positive_3.json |
-| AC12 labeled attack replay | 11 real Splunk samples match as labeled; read-only rule state checked | test_replay.py |
-| AC13 false-positive budget | 171 matches in 1,939,207 events (16 rules), all labeled; 1 false positive tuned | flaws-fp-budget.json, below |
-| Totals | 160 passed, 68 skipped, ruff clean, checkov 111/0/16, tflint clean, gitleaks: no leaks | verify-fast-2026-12-06.txt |
+| AC12 labeled attack replay | 19 of 19 labeled checks on 18 real Splunk records, 10 rules; read-only rule state checked | test_replay.py |
+| AC13 false-positive budget | 171 matches in 1,939,207 events (18 rules), all labeled; 1 false positive tuned | flaws-fp-budget.json, below |
+| Totals | 197 passed, 88 skipped, ruff clean, checkov 111/0/16, tflint clean, gitleaks: no leaks | verify-fast-2026-12-07.txt |
+| Issue #4 tamper detection | `lambda-playbook-modified` now also matches PutFunctionConcurrency, DeleteFunction*, RemovePermission and the partial-ARN function name; new `eventbridge-detection-rule-tampered` (any `sentinelops-*` rule) and `kms-key-disabled-or-policy-changed`; the offline matcher supports `$or`. All fixtures and `$or` tests failed first | test_detections.py |
 
 Found during the POC: the matcher did not match an object pattern against an array of objects (EBS snapshot share). Fixed in code; the positive fixture caught it.
 
@@ -35,9 +36,12 @@ Evidence: `tests/test_replay.py`, samples and source paths in `tests/replay/splu
 | ebs-snapshot-made-public | snapshot made public (fires); public grant removed (does not fire), T1537 | as labeled |
 | ec2-password-data-requested | GetPasswordData, T1552 | fires (see below) |
 | iam-backdoor-role-trust | CreateRole trusting another account, and `"AWS": "*"`, T1098.003 | both fire |
+| ec2-ami-made-public / ec2-ami-shared-externally | AMI made public; AMI shared with another account, T1537 | as labeled (the public grant fires only the public rule) |
+| kms-key-disabled-or-policy-changed | ScheduleKeyDeletion, DisableKey, PutKeyPolicy (fire); EnableKey (does not), T1486 | as labeled |
+| lambda-playbook-modified | UpdateFunctionCode on another function, T1204 | does not fire, as labeled; shows CloudTrail logs `functionName` as passed (full ARN) |
 
 No pattern missed a real event. The replay did find a deployment bug: `GetPasswordData` is read-only, and EventBridge delivers read-only CloudTrail events only to a rule in state `ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS` ([AWS docs](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-service-event-cloudtrail-management.html)). The Terraform set every rule to `ENABLED`, so this rule would never have fired. Fixed: `readonly_events: true` in rule.yml sets that state (test first). The trail must also log read events (phase 2 trail config).
-No public sample exists for s3-block-public-access-removed, iam-admin-policy-attached, iam-key-quarantine-attached or ec2-instance-credentials-exfiltrated (a GuardDuty finding). Splunk's public-AMI sample has no rule (added to issue #3).
+No public sample exists for s3-block-public-access-removed, iam-admin-policy-attached, iam-key-quarantine-attached or ec2-instance-credentials-exfiltrated (a GuardDuty finding). No public sample exists for eventbridge-detection-rule-tampered or the new Lambda calls (checked 2026-12-07).
 
 ## False-positive budget on real-world noise (flaws.cloud)
 Evidence: `docs/evidence/flaws-fp-budget.json` (command `make fp-budget`, 2026-12-05; archive sha256 `f26c2b8d…a96aa`; 20 chunks, **1,939,207 events**, 2017–2020; account id substituted into patterns as Terraform does). First run before tuning: `flaws-fp-budget-before-tuning.json`.
@@ -53,10 +57,10 @@ flaws.cloud is a public attack-training site, so its logs are mostly attackers. 
 | cloudtrail-logging-stopped | 4 | 3 (all denied) | 1 (owner deleting a trail) | 0 |
 | iam-admin-policy-attached | 1 | 0 | 1 (owner giving admin to a user) | 0 |
 | iam-inline-policy-put (new, issue #3) | 14 | 7 (all denied) | 7 (owner adding role and user policies) | 0 |
-| s3-block-public-access-removed, iam-key-quarantine-attached, s3-account-public-access-block-changed, ec2-ami-made-public, ec2-ami-shared-externally, lambda-playbook-modified | 0 | – | – | – |
+| s3-block-public-access-removed, iam-key-quarantine-attached, s3-account-public-access-block-changed, ec2-ami-made-public, ec2-ami-shared-externally, lambda-playbook-modified, eventbridge-detection-rule-tampered, kms-key-disabled-or-policy-changed | 0 | – | – | – |
 | ec2-instance-credentials-exfiltrated, guardduty-iam-credential-finding | n/a | GuardDuty findings, not in CloudTrail | – | – |
 
-Total: 171 alerts in 1.94M events (2017–2020): 122 attack activity, 49 expected noise, 0 false positives after tuning. Re-run 2026-12-05 with all 16 rules: the 10 earlier rules kept their counts after every CloudTrail rule was pinned to its eventSource (issue #3), and of the 6 new rules only iam-inline-policy-put matched. "Expected noise" is owner admin work that the rule describes correctly; in SentinelOps the same changes come from `terraform-ci`, which the rules exclude, so a manual one is worth an alert (no click-ops).
+Total: 171 alerts in 1.94M events (2017–2020): 122 attack activity, 49 expected noise, 0 false positives after tuning. Re-run 2026-12-07 with all 18 rules (issue #4): same 171 matches, 0 for the 2 new rules and the extended Lambda rule. Re-run 2026-12-05 with 16 rules: the 10 earlier rules kept their counts after every CloudTrail rule was pinned to its eventSource (issue #3), and of the 6 new rules only iam-inline-policy-put matched. "Expected noise" is owner admin work that the rule describes correctly; in SentinelOps the same changes come from `terraform-ci`, which the rules exclude, so a manual one is worth an alert (no click-ops).
 Tuned, test first: `ebs-snapshot-shared-externally` now ignores shares with the account itself (`detections/ebs-snapshot-shared-externally/fixtures/negative_3.json`).
 Not tuned, with reason (issue #3): `iam-backdoor-role-trust` also fires on roles that trust only a service (EC2, Lambda). That is a manual role change, which breaks the no-click-ops rule.
 

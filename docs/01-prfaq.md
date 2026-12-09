@@ -3,6 +3,8 @@
 Status: draft, 2026-12-04. Inputs: `docs/00-brief.md`, `docs/research/01-domain.md`.
 All numbers below are **targets or projections**, not measurements. Measured values go in `docs/06-results.md`.
 
+> **Built vs. designed (2026-12-07).** The press release describes the finished product. Built and tested offline so far: 18 detection rules with fixtures, the S3 Block Public Access playbook (with `DRY_RUN` and the two-key allowlist), and Terraform for the sandbox account (alerts, budget, rules, playbook; not yet deployed). Everything else is listed under [Next steps](#next-steps-phase-2-not-built-yet).
+
 ---
 
 ## Press release
@@ -23,7 +25,7 @@ All numbers below are **targets or projections**, not measurements. Measured val
 
 Each finding also gets a short triage note from Amazon Bedrock (with Guardrails), posted to Slack or SNS: what happened, what was already contained, and the suggested next step. The model only advises. It never calls AWS.
 
-Detections live in Git as rules with test fixtures. CI rejects a rule that has no positive and negative test, and rejects infrastructure code that fails policy checks.
+Detections live in Git as rules with test fixtures. CI rejects a rule that has no positive and negative test, and rejects infrastructure code that fails policy checks (checkov today; conftest policies on the plan are phase 2).
 
 **Quote (hypothetical customer).** "We had GuardDuty on for a year and nobody read it. Now a public bucket is closed before anyone on the team has seen the alert, and the key and instance cases arrive already contained, with a note telling us what to check."
 
@@ -40,7 +42,7 @@ Detections live in Git as rules with test fixtures. CI rejects a rule that has n
 ## External FAQ (customers)
 
 **Will it break my running applications?**
-Only the S3 playbook acts on its own, and it skips allowlisted buckets. A bucket is exempt only if it has the tag `sentinelops:allow-public=true` **and** is listed in Terraform, so nobody can exempt a bucket with a tag alone. The key and EC2 playbooks contain first and then wait: a deny policy is easy to remove, and isolation is reversible. Every playbook has a `DRY_RUN` mode and a rollback runbook.
+Only the S3 playbook acts on its own, and it skips allowlisted buckets. A bucket is exempt only if it has the tag `sentinelops:allow-public=true` **and** is listed in Terraform, so nobody can exempt a bucket with a tag alone. The key and EC2 playbooks contain first and then wait: a deny policy is easy to remove, and isolation is reversible. Every playbook has a `DRY_RUN` mode and a rollback runbook (built so far: the S3 playbook's `DRY_RUN`; rollback runbooks are phase 2).
 
 **Does the AI touch my account?**
 No. Bedrock receives the finding and returns text. Its role has no permissions except invoking the model. Guardrails filter its input and output.
@@ -129,3 +131,13 @@ Decision 8 was chosen by the owner. The others were the AI assistant's calls, ma
 | 8 | Playbook automation | S3 automatic, with an allowlist; key and EC2 contain-then-approve | **The owner's choice.** Contain fast without risking outages |
 | 9 | Rule format | Sigma-style `rule.yml` + EventBridge `pattern.json`, no converter | Testable directly with `test-event-pattern`; no converter to maintain |
 | 10 | Attack set and targets | The 10 items above; ≥9/10 detected, time to detect < 15 min, time to remediate or contain < 5 min after detection | Covers all three playbooks and the main persistence and exfiltration paths. **Corrected 2026-12-05:** the first draft had 9 items and used the bucket-policy backdoor to exercise the S3 playbook, which it cannot do; the owner to confirm |
+
+---
+
+## Next steps (Phase 2, not built yet)
+As of 2026-12-07, none of these exist in the repo:
+- The 4-account organization (management, Security Tooling, Log Archive), SCPs and the RCP.
+- A CloudTrail trail ([#5](https://github.com/inyunch/sentinelops/issues/5)), GuardDuty, Security Hub CSPM and Config.
+- The key and EC2 containment playbooks, and rollback runbooks for every playbook.
+- Bedrock triage notes with Guardrails, and Slack delivery.
+- `make simulate`, conftest policies in `policy/`, and the suspend/stop runbook for GuardDuty and Config.

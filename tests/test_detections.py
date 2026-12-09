@@ -44,6 +44,35 @@ def test_missing_field_does_not_match_literal():
     assert matches({"detail": {"eventName": ["StopLogging"]}}, {"detail": {}}) is False
 
 
+OR_PATTERN = {"detail": {
+    "eventName": ["DisableRule", "RemoveTargets"],
+    "$or": [{"requestParameters": {"name": [{"prefix": "so-"}]}},
+            {"requestParameters": {"rule": [{"prefix": "so-"}]}}],
+}}
+
+
+@pytest.mark.parametrize("params,expected", [
+    ({"name": "so-r1"}, True),          # first branch
+    ({"rule": "so-r1"}, True),          # second branch
+    ({"name": "other"}, False),         # no branch
+    ({"rule": "other", "name": "x"}, False),
+    ({}, False),
+])
+def test_or_matches_when_any_branch_matches(params, expected):
+    event = {"detail": {"eventName": "RemoveTargets", "requestParameters": params}}
+    assert matches(OR_PATTERN, event) is expected
+
+
+def test_or_does_not_bypass_the_sibling_fields():
+    event = {"detail": {"eventName": "EnableRule", "requestParameters": {"name": "so-r1"}}}
+    assert matches(OR_PATTERN, event) is False
+
+
+def test_or_must_be_a_list_of_objects():
+    with pytest.raises(ValueError, match=r"\$or"):
+        matches({"$or": ["x"]}, {})
+
+
 def _write_rule(root, meta):
     d = root / meta["id"]
     (d / "fixtures").mkdir(parents=True)

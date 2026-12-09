@@ -1,6 +1,7 @@
 """Offline EventBridge pattern matcher (subset) used to unit-test detection rules.
 
-Supported: exact values, prefix, suffix, anything-but (value or list), exists, numeric (=, <, <=, >, >=).
+Supported: exact values, prefix, suffix, anything-but (value or list), exists, numeric (=, <, <=, >, >=),
+and "$or" (a list of sub-patterns, any of which must match the same object).
 Unsupported operators raise ValueError so a rule cannot silently pass.
 The authoritative check is AWS TestEventPattern; see tests/test_detections.py.
 """
@@ -14,6 +15,12 @@ _OPS = {"prefix", "suffix", "anything-but", "exists", "numeric"}
 
 def matches(pattern: dict, event: dict) -> bool:
     for key, cond in pattern.items():
+        if key == "$or":
+            if not isinstance(cond, list) or not cond or not all(isinstance(c, dict) for c in cond):
+                raise ValueError("$or must be a non-empty list of objects")
+            if not any(matches(c, event) for c in cond):
+                return False
+            continue
         value = event.get(key, _MISSING) if isinstance(event, dict) else _MISSING
         if isinstance(cond, dict):
             # An object pattern matches an object, or any object inside an array.

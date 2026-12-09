@@ -59,5 +59,27 @@ samples:
     source: datasets/attack_techniques/T1537/aws_ami_shared_public/aws_cloudtrail_events.json#L2
     rule: ec2-ami-shared-externally
     expected: false  # public grant, not an account share: ec2-ami-made-public owns it
+  - file: t1486_kms_schedulekeydeletion.json
+    source: datasets/attack_techniques/T1486/aws_kms_key/aws_cloudtrail_events.json#L218
+    rule: kms-key-disabled-or-policy-changed
+    expected: true
+  - file: t1486_kms_disablekey.json
+    source: datasets/attack_techniques/T1486/aws_kms_key/aws_cloudtrail_events.json#L237
+    rule: kms-key-disabled-or-policy-changed
+    expected: true
+  - file: t1486_kms_putkeypolicy.json
+    source: datasets/attack_techniques/T1486/aws_kms_key/aws_cloudtrail_events.json#L265
+    rule: kms-key-disabled-or-policy-changed
+    expected: true
+  - file: t1486_kms_enablekey.json
+    source: datasets/attack_techniques/T1486/aws_kms_key/aws_cloudtrail_events.json#L60
+    rule: kms-key-disabled-or-policy-changed
+    expected: false  # re-enabling a key restores service
+  - file: t1204_updatefunctioncode_other_function.json
+    source: datasets/attack_techniques/T1204/aws_updatelambdafunctioncode/aws_cloudtrail_events.json#L1
+    rule: lambda-playbook-modified
+    expected: false  # real UpdateFunctionCode on another function; confirms functionName is logged as passed (full ARN)
 # No public Splunk sample (checked 2026-12-05): s3-block-public-access-removed, iam-admin-policy-attached,
 # iam-key-quarantine-attached, ec2-instance-credentials-exfiltrated (a GuardDuty finding, not CloudTrail).
+# No public Splunk sample (checked 2026-12-07, issue #4): eventbridge-detection-rule-tampered, and the
+# PutFunctionConcurrency / DeleteFunction / RemovePermission calls of lambda-playbook-modified.

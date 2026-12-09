@@ -23,6 +23,7 @@ Workload data in S3; IAM credentials; CloudTrail logs; evidence objects; the pla
 | Playbook breaks a legit public site | Allowlist needs tag `sentinelops:allow-public=true` AND the Terraform list; DRY_RUN default | Govern GV.RM |
 | Attacker deletes evidence | Evidence in Log Archive, CMK, Object Lock in governance mode with short retention (phase 2) | Recover RC.RP, Protect PR.DS |
 | Over-privileged playbook role | Least-privilege role per playbook; IAM Access Analyzer (phase 2; cannot be tested on the emulator) | Protect PR.AA |
+| Playbook or detections switched off in the account (throttle or delete the Lambda, remove its invoke permission, disable or retarget a rule, disable or delete a CMK) | Rules `lambda-playbook-modified`, `eventbridge-detection-rule-tampered`, `kms-key-disabled-or-policy-changed` (outside `terraform-ci`; issue #4); SCP denies these calls to everyone but `terraform-ci` (phase 2) | Detect DE.CM, Protect PR.PS |
 | Malicious rule change lets attacks through | PR review, fixtures required, CI gate | Govern GV.SC, Identify ID.IM |
 | Leaked CI credentials | OIDC scoped to repo and ref; no long-lived keys | Protect PR.AA |
 

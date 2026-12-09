@@ -1,0 +1,27 @@
+{
+  "source": [
+    "aws.kms"
+  ],
+  "detail-type": [
+    "AWS API Call via CloudTrail"
+  ],
+  "detail": {
+    "eventSource": [
+      "kms.amazonaws.com"
+    ],
+    "eventName": [
+      "DisableKey",
+      "ScheduleKeyDeletion",
+      "PutKeyPolicy"
+    ],
+    "userIdentity": {
+      "arn": [
+        {
+          "anything-but": {
+            "prefix": "arn:aws:sts::111122223333:assumed-role/terraform-ci/"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -6,6 +6,7 @@
 **Budget:** about half a day of hands-on time, everything destroyed before the end of the day.
 
 ## 0. Prerequisites
+- [ ] **Blocker: a CloudTrail trail.** EventBridge receives `AWS API Call via CloudTrail` events only when "a CloudTrail trail with logging" is enabled ([AWS docs](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-service-event-cloudtrail.html)). This Terraform does not create one yet ([#5](https://github.com/inyunch/sentinelops/issues/5)). Without it, every CloudTrail rule, including the S3 playbook's trigger, stays silent, and steps 3 and 4 would measure nothing. Do not apply until #5 is merged. Do not create the trail by hand (no click-ops).
 - [ ] **Account:** a sandbox account with no production data, and an admin-capable SSO profile for it (`aws sso login --profile sandbox`). Then:
   ```bash
   export AWS_PROFILE=sandbox AWS_REGION=us-east-1
@@ -29,10 +30,10 @@ cd infra/envs/sandbox
 terraform init -backend-config="bucket=<state bucket>"
 terraform plan -out=tfplan
 ```
-**Expected:** `Plan: 59 to add, 0 to change, 0 to destroy` with one alert email and `demo_target_bucket = true`. That is:
+**Expected:** `Plan: 63 to add, 0 to change, 0 to destroy` with one alert email and `demo_target_bucket = true`. That is:
 - alerts: 4, plus 1 per email
 - budget: 1
-- detection rules: 16 rules + 16 targets
+- detection rules: 18 rules + 18 targets
 - playbook: 16
 - demo bucket: 5
 
@@ -55,6 +56,19 @@ DEMO=$(terraform output -raw demo_target_bucket)
 EVID=$(terraform output -raw evidence_bucket)
 FN=$(terraform output -raw playbook_function_name)
 ```
+**Expected tamper alerts from your own changes.** You apply from your SSO role, not `terraform-ci`, so the tamper rules (issue #4) treat your changes like anyone else's. Expect alert emails from `eventbridge-detection-rule-tampered` during apply and destroy (PutRule, PutTargets, RemoveTargets, DeleteRule), from `lambda-playbook-modified` in step 3b and at destroy, and from `kms-key-disabled-or-policy-changed` at destroy (ScheduleKeyDeletion). Note how many arrive: that is the noise a manual deploy would cause.
+
+### 2b. Check every rule with AWS's own `TestEventPattern` (88 tests)
+`make verify-fast` skips one `TestEventPattern` check per fixture, because moto does not implement the API. `TestEventPattern` is a stateless API call: it needs only `events:TestEventPattern`, not the deployed rules. Run it now, while the credentials are live, from the repo root:
+```bash
+cd ../../..
+AWS_ENDPOINT_URL=https://events.us-east-1.amazonaws.com   .venv/bin/python -m pytest -q -rs tests/test_detections.py -k test_event_pattern_api_agrees   2>&1 | tee docs/evidence/test-event-pattern-$(date -u +%F).txt   # Windows: .venv/Scripts/python
+cd infra/envs/sandbox
+```
+- `AWS_ENDPOINT_URL` lifts the skip and points the test's EventBridge client at the real endpoint. Keep the `-k` filter: the other tests use moto and must not get this variable.
+- **Expected:** `88 passed`. Each test sends the fixture and the pattern exactly as committed and checks AWS's answer against the expected match.
+- **If any fail:** keep the output as evidence and open an issue; do not edit a fixture or a pattern to make it pass. The AWS docs do not say whether the event's `account` must equal the caller's account (fixtures use `111122223333`). If every test fails on that, record it and open an issue.
+- Redact the account id in the saved output before committing it.
 
 ## 3. Measure the S3 playbook
 ### 3a. Dry run (playbook_dry_run = true)
@@ -108,8 +122,19 @@ For each run, record:
 
 With 5 runs, report n, the median and the maximum. A p90 needs more runs, so say so.
 
+### 3d. Tamper alerts (issue #4)
+Switch the playbook off and on again, then check that both tamper rules fired:
+```bash
+aws lambda put-function-concurrency --function-name "$FN" --reserved-concurrent-executions 0
+aws lambda delete-function-concurrency --function-name "$FN"
+aws events disable-rule --name sentinelops-ec2-ami-made-public
+aws events enable-rule --name sentinelops-ec2-ami-made-public
+terraform plan   # expect: No changes
+```
+**Expected:** one alert from `lambda-playbook-modified` (PutFunctionConcurrency; the delete call matches the `DeleteFunction` prefix, so expect a second) and one from `eventbridge-detection-rule-tampered` (DisableRule; EnableRule does not match). Check `MatchedEvents` for both rules as in 3c. `kms-key-disabled-or-policy-changed` is checked only by the destroy in step 6: disabling a live key would break the playbook and the alerts.
+
 ## 4. Measure detection on the attack set (Stratus Red Team)
-These need only CloudTrail write events plus the rules deployed above. Run them one at a time and clean each one up right away:
+These need the trail from #5 (write events) plus the rules deployed above. Run them one at a time and clean each one up right away:
 ```bash
 for t in aws.persistence.iam-create-admin-user aws.persistence.iam-backdoor-role \
          aws.exfiltration.ec2-share-ebs-snapshot aws.exfiltration.s3-backdoor-bucket-policy \
@@ -149,7 +174,7 @@ The $30 budget alert (50/80/100%) is the backstop while the stack is up.
 stratus cleanup --all && stratus status            # everything COLD
 cd infra/envs/sandbox
 terraform apply -var evidence_force_destroy=true    # 1 to change: lets destroy empty the versioned evidence bucket
-terraform destroy                                   # expect: 59 to destroy
+terraform destroy                                   # expect: 63 to destroy
 ```
 **Verify:** run these. Each must be empty, except that the KMS keys show `PendingDeletion`.
 ```bash
