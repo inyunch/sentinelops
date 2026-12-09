@@ -6,7 +6,7 @@
 **Budget:** about half a day of hands-on time, everything destroyed before the end of the day.
 
 ## 0. Prerequisites
-- [ ] **Blocker: a CloudTrail trail.** EventBridge receives `AWS API Call via CloudTrail` events only when "a CloudTrail trail with logging" is enabled ([AWS docs](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-service-event-cloudtrail.html)). This Terraform does not create one yet ([#5](https://github.com/inyunch/sentinelops/issues/5)). Without it, every CloudTrail rule, including the S3 playbook's trigger, stays silent, and steps 3 and 4 would measure nothing. Do not apply until #5 is merged. Do not create the trail by hand (no click-ops).
+- [x] **CloudTrail trail (was the #5 blocker).** EventBridge receives `AWS API Call via CloudTrail` events only when "a CloudTrail trail with logging" is enabled ([AWS docs](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-service-event-cloudtrail.html)). `infra/modules/cloudtrail` now creates a single-Region trail (read and write management events, global service events, log file validation) to a private, versioned, CMK-encrypted, TLS-only bucket with 7-day expiry. `evidence_force_destroy=true` also empties this bucket on teardown. After apply, check it with `aws cloudtrail get-trail-status --name sentinelops-trail` (IsLogging: true). Not yet verified against a real account.
 - [ ] **Account:** a sandbox account with no production data, and an admin-capable SSO profile for it (`aws sso login --profile sandbox`). Then:
   ```bash
   export AWS_PROFILE=sandbox AWS_REGION=us-east-1

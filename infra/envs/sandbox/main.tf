@@ -34,6 +34,16 @@ module "detections" {
   tags           = local.common_tags
 }
 
+# Issue #5: without a trail, EventBridge gets no "AWS API Call via CloudTrail" events.
+module "cloudtrail" {
+  source        = "../../modules/cloudtrail"
+  name          = local.name
+  account_id    = data.aws_caller_identity.current.account_id
+  region        = "us-east-1"
+  force_destroy = var.evidence_force_destroy
+  tags          = local.common_tags
+}
+
 module "playbook_s3" {
   source                 = "../../modules/playbook_s3"
   name                   = local.name
