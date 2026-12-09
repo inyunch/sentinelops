@@ -20,7 +20,8 @@ def cloudtrail_rules() -> list[str]:
 
 def test_sandbox_with_cloudtrail_rules_has_a_trail():
     assert cloudtrail_rules(), "expected at least one CloudTrail-based detection"
-    assert re.search(r'module "cloudtrail"\s*\{[^}]*source\s*=\s*"\.\./\.\./modules/cloudtrail"', SANDBOX.read_text(), re.S)
+    wired = r'module "cloudtrail"\s*\{[^}]*source\s*=\s*"\.\./\.\./modules/cloudtrail"'
+    assert re.search(wired, SANDBOX.read_text(), re.S)
 
 
 def test_trail_logs_read_and_write_management_events():
