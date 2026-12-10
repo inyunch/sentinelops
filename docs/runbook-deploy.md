@@ -7,14 +7,12 @@
 
 ## 0. Prerequisites
 - [x] **CloudTrail trail (was the #5 blocker).** EventBridge receives `AWS API Call via CloudTrail` events only when "a CloudTrail trail with logging" is enabled ([AWS docs](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-service-event-cloudtrail.html)). `infra/modules/cloudtrail` now creates a single-Region trail (read and write management events, global service events, log file validation) to a private, versioned, CMK-encrypted, TLS-only bucket with 7-day expiry. `evidence_force_destroy=true` also empties this bucket on teardown. After apply, check it with `aws cloudtrail get-trail-status --name sentinelops-trail` (IsLogging: true). Not yet verified against a real account.
-- [ ] **Account:** a sandbox account with no production data, and an admin-capable SSO profile for it (`aws sso login --profile sandbox`). Then:
+- [ ] **Account:** a sandbox account with no production data. The CLI signs in as the IAM user `sandbox-admin` (AdministratorAccess, console password and MFA set by the owner), never as root. IAM Identity Center is not used: it needs an AWS Organization, and creating one ends the account's free plan. `aws login` turns the console sign-in into short-lived credentials, so there are no access keys:
   ```bash
+  aws login --profile sandbox      # opens the browser; sign in as sandbox-admin
   export AWS_PROFILE=sandbox AWS_REGION=us-east-1
-  aws sts get-caller-identity
+  aws sts get-caller-identity      # Arn must end in :user/sandbox-admin
   ```
-  The command must show the sandbox account id.
-- [ ] **Tools:** AWS CLI v2, Terraform 1.17.x, `jq`, and [Stratus Red Team](https://stratus-red-team.cloud/) (`stratus version`).
-- [ ] **State bucket:** an S3 bucket for Terraform state in the sandbox account: versioned, encrypted, Block Public Access on, tagged Project/Owner/Env/CostCenter. It is not created by this repo yet (bootstrap). The backend uses S3 native locking (`use_lockfile`), so no DynamoDB table is needed.
 - [ ] **It is your own account:** `aws sts get-caller-identity` must show your personal sandbox account id and your own user or role. Compare the account id with the one in the console menu (top right) where you are signed in. Stop if it is any other account, for example a school or employer one.
 - [ ] **Untracked variables:** `infra/envs/sandbox/terraform.tfvars`, never committed:
   ```hcl
@@ -58,7 +56,7 @@ DEMO=$(terraform output -raw demo_target_bucket)
 EVID=$(terraform output -raw evidence_bucket)
 FN=$(terraform output -raw playbook_function_name)
 ```
-**Expected tamper alerts from your own changes.** You apply from your SSO role, not `terraform-ci`, so the tamper rules (issue #4) treat your changes like anyone else's. Expect alert emails from `eventbridge-detection-rule-tampered` during apply and destroy (PutRule, PutTargets, RemoveTargets, DeleteRule), from `lambda-playbook-modified` in step 3b and at destroy, and from `kms-key-disabled-or-policy-changed` at destroy (ScheduleKeyDeletion). Note how many arrive: that is the noise a manual deploy would cause.
+**Expected tamper alerts from your own changes.** You apply as `sandbox-admin`, not `terraform-ci`, so the tamper rules (issue #4) treat your changes like anyone else's. Expect alert emails from `eventbridge-detection-rule-tampered` during apply and destroy (PutRule, PutTargets, RemoveTargets, DeleteRule), from `lambda-playbook-modified` in step 3b and at destroy, and from `kms-key-disabled-or-policy-changed` at destroy (ScheduleKeyDeletion). Note how many arrive: that is the noise a manual deploy would cause.
 
 ### 2b. Check every rule with AWS's own `TestEventPattern` (88 tests)
 `make verify-fast` skips one `TestEventPattern` check per fixture, because moto does not implement the API. `TestEventPattern` is a stateless API call: it needs only `events:TestEventPattern`, not the deployed rules. Run it now, while the credentials are live, from the repo root:
