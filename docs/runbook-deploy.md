@@ -30,7 +30,8 @@ cd infra/envs/sandbox
 terraform init -backend-config="bucket=<state bucket>"
 terraform plan -out=tfplan
 ```
-**Expected:** `Plan: 63 to add, 0 to change, 0 to destroy` with one alert email and `demo_target_bucket = true`. That is:
+**Expected:** `Plan: 73 to add, 0 to change, 0 to destroy` with one alert email and `demo_target_bucket = true`. That is:
+- CloudTrail trail (#5): 10 (trail, bucket and its 6 settings, key, alias)
 - alerts: 4, plus 1 per email
 - budget: 1
 - detection rules: 18 rules + 18 targets
@@ -39,7 +40,7 @@ terraform plan -out=tfplan
 
 Read the plan before applying. These need a human look:
 - **IAM:** role `sentinelops-playbook-s3-public-access-role` and its inline policy (ADR-0008); Lambda permission for `events.amazonaws.com`.
-- **KMS:** two keys and their key policies (ADR-0007, ADR-0008).
+- **KMS:** three keys and their key policies (ADR-0007, ADR-0008, and the trail key).
 - **Resource policies:** the SNS topic policy, the evidence bucket policy (deny non-TLS).
 - **Rule state:** `sentinelops-ec2-password-data-requested` has state `ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS`.
 
