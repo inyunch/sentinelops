@@ -14,7 +14,8 @@
   ```
   The command must show the sandbox account id.
 - [ ] **Tools:** AWS CLI v2, Terraform 1.17.x, `jq`, and [Stratus Red Team](https://stratus-red-team.cloud/) (`stratus version`).
-- [ ] **State bucket:** an S3 bucket for Terraform state in the sandbox account: versioned, encrypted, Block Public Access on. It is not created by this repo yet (bootstrap).
+- [ ] **State bucket:** an S3 bucket for Terraform state in the sandbox account: versioned, encrypted, Block Public Access on, tagged Project/Owner/Env/CostCenter. It is not created by this repo yet (bootstrap). The backend uses S3 native locking (`use_lockfile`), so no DynamoDB table is needed.
+- [ ] **It is your own account:** `aws sts get-caller-identity` must show your personal sandbox account id and your own user or role. Compare the account id with the one in the console menu (top right) where you are signed in. Stop if it is any other account, for example a school or employer one.
 - [ ] **Untracked variables:** `infra/envs/sandbox/terraform.tfvars`, never committed:
   ```hcl
   alert_emails       = ["you@example.com"]
@@ -162,9 +163,9 @@ Estimates, not measured, from the AWS pricing pages (Nov 2026) and [`03-cost-mod
 
 | Item | Per hour | Per day | Assumption |
 |---|---|---|---|
-| 2 KMS keys | ~$0.003 | ~$0.07 | $1/key-month, prorated hourly. Keys pending deletion are [not charged](https://aws.amazon.com/kms/pricing/) |
+| 3 KMS keys (evidence, playbook, trail) | ~$0.004 | ~$0.10 | $1/key-month, prorated hourly. Keys pending deletion are [not charged](https://aws.amazon.com/kms/pricing/) |
 | EventBridge (AWS service events on the default bus), SNS email, Lambda, SQS, Budgets | ~$0 | ~$0 | Free or within the free tier at a few hundred events |
-| S3 evidence + demo bucket, CloudWatch Logs | <$0.01 | <$0.05 | KB of data |
+| S3 evidence, demo and trail buckets, CloudWatch Logs | <$0.01 | <$0.05 | KB of data. The trail's first copy of management events is [free](https://aws.amazon.com/cloudtrail/pricing/) |
 | **This Terraform stack** | **<$0.01** | **<$0.15** | |
 | Stratus techniques above | n/a | not estimated | Short-lived IAM users and roles, one EBS volume and snapshot, a trail and buckets; each cleaned up within minutes |
 
