@@ -13,6 +13,7 @@
   export AWS_PROFILE=sandbox AWS_REGION=us-east-1
   aws sts get-caller-identity      # Arn must end in :user/sandbox-admin
   ```
+  If `terraform plan` says it finds no credentials, export the session for Terraform first: `eval "$(aws configure export-credentials --profile sandbox --format env)"`.
 - [ ] **It is your own account:** `aws sts get-caller-identity` must show your personal sandbox account id and your own user or role. Compare the account id with the one in the console menu (top right) where you are signed in. Stop if it is any other account, for example a school or employer one.
 - [ ] **Untracked variables:** `infra/envs/sandbox/terraform.tfvars`, never committed:
   ```hcl
