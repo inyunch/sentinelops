@@ -8,7 +8,7 @@ Last updated: 2026-12-11 (branch fix/playbook-headobject-403, PR #12: first sand
 - [~] build (deployed once to the sandbox, still up)  [~] 06-results (sandbox steps 1-3 measured)  [x] 07-retro (POC scope)
 
 ## Now
-- **Stack is deployed and still up** in the sandbox (<ACCOUNT_ID>, us-east-1), `playbook_dry_run = false` in the local tfvars.
+- **Stack is deployed and still up** in the sandbox (us-east-1), `playbook_dry_run = false` in the local tfvars.
 - Runbook steps 1-3 done: 2b 88/88 TestEventPattern; 3a dry run (after the 403 fix); 3b/3c 5 of 5 remediated, detect median 6.8 s / max 9.5 s, remediate median 7 s / max 12 s; 3d tamper rules matched.
 - Deploy found a real bug: playbook role lacked s3:ListBucket (HeadObject 403). Fixed test first in PR #12 (applied to the sandbox from the branch).
 
