@@ -1,0 +1,9 @@
+# Runbook 3a, dry run (playbook_dry_run = true), 2026-12-11T04:25Z. Account id redacted.
+# First attempt 03:48Z failed: HeadObject 403 (no s3:ListBucket), 3 retries, event to DLQ. Fixed in PR #12.
+$ aws s3api delete-public-access-block --bucket $DEMO   # 2026-12-11T04:25:08Z
+$ aws s3 cp s3://$EVID/evidence/s3-public-access/$DEMO/2da1baf0-792d-51d3-1552-cbdc2e68b43e.json -
+{"action": "planned", "at": "2026-12-11T04:25:20.739153+00:00", "before": null, "bucket": "sentinelops-demo-target-<acct>", "dry_run": true, "event_id": "2da1baf0-792d-51d3-1552-cbdc2e68b43e", "playbook": "s3-public-access", "tags": {"CostCenter": "portfolio", "Env": "sandbox", "Owner": "mibo", "Project": "SentinelOps"}}
+$ aws s3api get-object-tagging ... --query TagSet
+sentinelops:status	done
+$ aws s3api get-public-access-block --bucket $DEMO
+aws: [ERROR]: An error occurred (NoSuchPublicAccessBlockConfiguration) when calling the GetPublicAccessBlock operation: The public access block configuration was not found

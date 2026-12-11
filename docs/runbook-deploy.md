@@ -14,6 +14,7 @@
   aws sts get-caller-identity      # Arn must end in :user/sandbox-admin
   ```
   If `terraform plan` says it finds no credentials, export the session for Terraform first: `eval "$(aws configure export-credentials --profile sandbox --format env)"`.
+- [ ] **Windows Git Bash:** run `export MSYS2_ENV_CONV_EXCL='*' MSYS_NO_PATHCONV=1` first. Otherwise Git Bash rewrites a secret key that contains `/` (every signed call from Python fails with `SignatureDoesNotMatch`) and arguments such as `/aws/lambda/...` (first deploy, 2026-12-11).
 - [ ] **It is your own account:** `aws sts get-caller-identity` must show your personal sandbox account id and your own user or role. Compare the account id with the one in the console menu (top right) where you are signed in. Stop if it is any other account, for example a school or employer one.
 - [ ] **Untracked variables:** `infra/envs/sandbox/terraform.tfvars`, never committed:
   ```hcl

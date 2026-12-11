@@ -1,0 +1,23 @@
+# Runbook 3d: tamper alerts (issue #4), sandbox, 2026-12-11 UTC. Caller for every event: IAM user sandbox-admin.
+$ aws lambda put-function-concurrency --function-name $FN --reserved-concurrent-executions 0   # 04:38:37Z
+$ aws lambda delete-function-concurrency --function-name $FN                                   # 04:38:39Z
+$ aws events disable-rule --name sentinelops-ec2-ami-made-public                                # 04:38:41Z
+$ aws events enable-rule --name sentinelops-ec2-ami-made-public                                 # 04:38:43Z
+$ terraform plan -detailed-exitcode
+No changes. Your infrastructure matches the configuration.   (exit 0)
+
+# CloudTrail (lookup-events, 04:20Z-04:45Z), Lambda write events on the playbook function:
+04:27:56Z  UpdateFunctionConfiguration20150331v2  sandbox-admin   (terraform apply: DRY_RUN true -> false)
+04:38:38Z  PutFunctionConcurrency20171031         sandbox-admin
+04:38:40Z  DeleteFunctionConcurrency20171031      sandbox-admin
+# EventBridge events:
+04:38:42Z  DisableRule                            sandbox-admin
+04:38:44Z  EnableRule                             sandbox-admin
+
+# CloudWatch AWS/Events Sum, 04:27Z-04:45Z:
+sentinelops-lambda-playbook-modified            MatchedEvents=3  Invocations=3  FailedInvocations=no datapoints (0)
+sentinelops-eventbridge-detection-rule-tampered MatchedEvents=1  Invocations=1  FailedInvocations=no datapoints (0)
+# lambda-playbook-modified: 3 = the manual apply's UpdateFunctionConfiguration + PutFunctionConcurrency
+#   + DeleteFunctionConcurrency (the runbook expected the last via the DeleteFunction prefix; it matched).
+# eventbridge-detection-rule-tampered: 1 = DisableRule; EnableRule does not match, as designed.
+# Alert email arrival times: TBD (not measured).

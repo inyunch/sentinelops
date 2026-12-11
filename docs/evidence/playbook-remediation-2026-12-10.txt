@@ -1,0 +1,19 @@
+# Runbook 3b/3c: S3 playbook remediation (playbook_dry_run = false), sandbox, 2026-12-11 UTC.
+# Sources: CloudTrail lookup-events on the demo bucket (EventTime, 1 s resolution; PutBucketPublicAccessBlock
+# filtered to Username sentinelops-playbook-s3-public-access) and Lambda 'START RequestId' log timestamps (ms).
+# Time to detect = Lambda START - DeleteBucketPublicAccessBlock EventTime.
+# Time to remediate = playbook PutBucketPublicAccessBlock EventTime - DeleteBucketPublicAccessBlock EventTime.
+# deletes=5 playbook_puts=5 lambda_starts=5
+run  delete_eventtime          lambda_start                  detect_s  put_eventtime             remediate_s
+1    2026-12-11T04:28:11+00:00  2026-12-11T04:28:20.457+00:00      9.5  2026-12-11T04:28:23+00:00          12
+2    2026-12-11T04:30:15+00:00  2026-12-11T04:30:21.806+00:00      6.8  2026-12-11T04:30:22+00:00           7
+3    2026-12-11T04:32:18+00:00  2026-12-11T04:32:23.642+00:00      5.6  2026-12-11T04:32:24+00:00           6
+4    2026-12-11T04:34:20+00:00  2026-12-11T04:34:28.908+00:00      8.9  2026-12-11T04:34:29+00:00           9
+5    2026-12-11T04:36:24+00:00  2026-12-11T04:36:28.805+00:00      4.8  2026-12-11T04:36:29+00:00           5
+time_to_detect_s:    n=5 median=6.8 max=9.5
+time_to_remediate_s: n=5 median=7 max=12
+# n=5: no p90 (needs more runs). EventTime has 1 s resolution, so detect_s can be off by up to 1 s.
+# Every run: get-public-access-block returned all four settings true; evidence action=remediated, dry_run=false.
+# CloudWatch AWS/Events, rule sentinelops-s3-block-public-access-removed, 04:27Z-04:45Z: MatchedEvents=5,
+# Invocations=10 (SNS + Lambda per event), FailedInvocations=no datapoints (0). SentinelOps/Playbooks RejectedEvents: none.
+# DLQ: 1 message, from the failed 3a attempt at 03:48Z (HeadObject 403, fixed in PR #12); none from these runs.

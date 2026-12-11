@@ -5,7 +5,7 @@ Evidence: `docs/evidence/verify-fast-2026-12-07.txt` (command `make verify-fast`
 | Requirement | Result | Evidence |
 |---|---|---|
 | AC1–AC2 rules + fixtures | 18 rules, 88 fixtures (48 positive, 40 negative), all pass the offline matcher; every rule has a NIST CSF 2.0 Detect/Respond ID; every CloudTrail rule pins its eventSource | test_detections.py |
-| AC3 TestEventPattern agreement | 88 tests **skipped**: moto does not implement it, and the AWS Emulator is not installed on this machine. Run against the emulator or a sandbox | run-with-aws-emulator.md, runbook-deploy.md step 2b |
+| AC3 TestEventPattern agreement | **88 passed** against the real EventBridge `TestEventPattern` API (sandbox, 2026-12-11). Offline (`make verify-fast`) they still skip: moto does not implement it | test-event-pattern-2026-12-10.txt |
 | AC4–AC8, AC6b S3 playbook | dry-run default, remediation, allowlist needs tag AND Terraform list, before-state evidence, idempotency, CMK evidence, resume after a failed remediation, events without an id rejected: pass | test_s3_playbook.py |
 | AC14 playbook provenance, malformed events, CMK required | wrong source/account/eventName, malformed detail, missing CMK: rejected, nothing changed, RejectedEvents logged: pass | test_s3_playbook.py |
 | AC15 playbook role = code | every S3 call granted, nothing extra, no wildcard action, evidence actions on the playbook prefix only: pass | test_playbook_iam.py |
@@ -64,5 +64,17 @@ Total: 171 alerts in 1.94M events (2017–2020): 122 attack activity, 49 expecte
 Tuned, test first: `ebs-snapshot-shared-externally` now ignores shares with the account itself (`detections/ebs-snapshot-shared-externally/fixtures/negative_3.json`).
 Not tuned, with reason (issue #3): `iam-backdoor-role-trust` also fires on roles that trust only a service (EC2, Lambda). That is a manual role change, which breaks the no-click-ops rule.
 
-## Not measured (needs a sandbox account, phase 2)
-Detection coverage of the attack set, MTTD, MTTR, cost, and IAM/SCP enforcement: TBD (not measured).
+## First sandbox deploy (2026-12-10/11 UTC, runbook-deploy.md steps 1–3)
+Account: The owner's personal sandbox, us-east-1, applied by the IAM user `sandbox-admin`. Plan and apply: 73 added, 0 changed, 0 destroyed. After apply: trail logging, 18 rules enabled (`ec2-password-data-requested` with `ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS`), tags present.
+
+| Check | Result | Evidence |
+|---|---|---|
+| TestEventPattern, every fixture (step 2b) | 88 passed against the real API | test-event-pattern-2026-12-10.txt |
+| Dry run (step 3a) | first attempt **failed**: HeadObject 403 (role lacked `s3:ListBucket`, so S3 hid the missing key), 3 retries, event to the DLQ. Fixed test first (PR #12). Rerun: evidence `action=planned`, `dry_run=true`, bucket unchanged | playbook-dry-run-2026-12-10.txt |
+| Remediation (steps 3b/3c), n=5 | 5 of 5 remediated, all four settings back to true. **Time to detect** (CloudTrail EventTime → Lambda START): median 6.8 s, max 9.5 s. **Time to remediate** (delete EventTime → playbook's PutBucketPublicAccessBlock EventTime): median 7 s, max 12 s. n=5, so no p90. MatchedEvents 5, FailedInvocations 0, RejectedEvents 0 | playbook-remediation-2026-12-10.txt |
+| Tamper alerts (step 3d) | `lambda-playbook-modified` matched 3 (Put/DeleteFunctionConcurrency + the manual apply's UpdateFunctionConfiguration); `eventbridge-detection-rule-tampered` matched 1 (DisableRule; EnableRule does not match, as designed); `terraform plan` after: no changes | tamper-alerts-2026-12-10.txt |
+
+Time to detect here is event → playbook start, not event → alert email. Alert email latency: TBD (not measured).
+
+## Not measured yet
+Alert email latency, detection coverage of the attack set (runbook step 4, Stratus), the day's real cost (step 6), and IAM/SCP enforcement: TBD (not measured).
