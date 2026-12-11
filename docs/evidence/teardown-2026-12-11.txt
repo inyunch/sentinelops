@@ -1,0 +1,16 @@
+# Runbook step 6: teardown check after the owner's terraform destroy, sandbox, read-only, 2026-12-11T20:38Z. Account id redacted.
+# (A check at ~20:36Z caught the destroy mid-run: rules, Lambda and buckets still listed, trail/SNS/keys already gone.)
+events list-rules --name-prefix sentinelops           -> (none)
+lambda list-functions sentinelops*                    -> (none)
+s3api list-buckets sentinelops*                       -> sentinelops-tfstate-<acct>   (state bucket, kept by design)
+logs describe-log-groups /aws/lambda/sentinelops      -> (none)
+sqs list-queues sentinelops                           -> (none)
+sns list-topics *sentinelops*                         -> (none)
+budgets describe-budgets sentinelops*                 -> (none)
+iam list-roles sentinelops*                           -> (none)
+cloudtrail describe-trails                            -> (none)
+kms list-aliases alias/sentinelops*                   -> (none)
+kms describe-key (3 stack keys)                       -> PendingDeletion, deletion date 2026-12-18 (not billed while pending)
+resourcegroupstaggingapi Project=SentinelOps          -> the 3 PendingDeletion keys + the state bucket
+# Stratus Red Team: stratus status showed nothing WARM or DETONATED after step 4 (stratus-attack-set-2026-12-11.txt).
+# Billing check (Cost Explorer): TBD, next day and after 2 days.
