@@ -9,16 +9,15 @@ Last updated: 2026-12-11 (branch fix/playbook-headobject-403, PR #12: first sand
 
 ## Now
 - **Stack is deployed and still up** in the sandbox (us-east-1), `playbook_dry_run = false` in the local tfvars.
-- Runbook steps 1-3 done: 2b 88/88 TestEventPattern; 3a dry run (after the 403 fix); 3b/3c 5 of 5 remediated, detect median 6.8 s / max 9.5 s, remediate median 7 s / max 12 s; alert email median 24 s / max 37 s; 3d tamper rules matched.
+- Runbook steps 1-3 done: 2b 88/88 TestEventPattern; 3a dry run (after the 403 fix); 3b/3c 5 of 5 remediated, detect median 6.8 s / max 9.5 s, remediate median 7 s / max 12 s; alert email median 24 s / max 37 s; step 4 Stratus 5 of 5 detected (6 of 6 measurable items); 3d tamper rules matched.
 - Deploy found a real bug: playbook role lacked s3:ListBucket (HeadObject 403). Fixed test first in PR #12 (applied to the sandbox from the branch).
 
 ## Next (ordered)
 1. Merge PR #12 once CI is green.
-2. Runbook step 4 (Stratus attack set): needs the owner's approval and the stratus CLI.
-3. Step 6 teardown the same day (the owner runs destroy), then Cost Explorer next day and after 2 days.
+2. Step 6 teardown the same day (the owner runs destroy), then Cost Explorer next day and after 2 days.
 
 ## Blockers / decisions needed from the owner
-- Step 4 (Stratus) and step 6 (destroy) need her approval; destroy is hers to run.
+- Step 6 (destroy) is hers to run: first `terraform apply -var evidence_force_destroy=true`, then `terraform destroy`.
 - The DLQ holds 1 message from the failed 03:48Z dry run (evidence of the 403); it is deleted with the stack.
 - Still open from earlier: gitleaks version pin in CI (`.github/workflows/`), stale branch `ci-workflow`, attack set D10.
 

@@ -145,6 +145,7 @@ for t in aws.persistence.iam-create-admin-user aws.persistence.iam-backdoor-role
 done
 stratus status   # everything COLD
 ```
+**Credentials:** `aws login` sessions are short. Export fresh credentials before every `detonate` and `cleanup` (first run, 2026-12-11: the session expired mid-loop, a cleanup failed and left a shared snapshot until a manual `stratus cleanup`). After the loop, `stratus status` must show nothing WARM or DETONATED.
 Then, for each rule, check `MatchedEvents` (the same command as 3c, with `RuleName=sentinelops-<rule-id>`), and the alert emails.
 
 **Not measurable in this run** (record them as such):

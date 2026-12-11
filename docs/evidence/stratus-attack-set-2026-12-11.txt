@@ -1,0 +1,38 @@
+# Runbook step 4: Stratus Red Team v2.38.2 (DataDog release, checksum verified), sandbox, us-east-1, 2026-12-11 UTC.
+# Run by the owner (detonate/cleanup run Terraform inside Stratus). Caller for every event: IAM user sandbox-admin.
+# Run log (UTC):
+07:04:37 DETONATE_START aws.persistence.iam-create-admin-user      07:04:42 DONE   07:09:45 CLEANUP_DONE
+07:09:45 DETONATE_START aws.persistence.iam-backdoor-role          07:10:04 DONE   07:15:13 CLEANUP_DONE
+07:15:14 DETONATE_START aws.exfiltration.ec2-share-ebs-snapshot    07:16:24 DONE   07:21:27 CLEANUP_FAILED (session credentials expired: RequestExpired)
+07:21:27 aws.exfiltration.s3-backdoor-bucket-policy, aws.defense-evasion.cloudtrail-stop: DETONATE_FAILED (same expired credentials; nothing created)
+07:33:24 manual cleanup of ec2-share-ebs-snapshot after aws login: snapshot unshared, prerequisites destroyed, COLD
+07:35:03 DETONATE_START aws.exfiltration.s3-backdoor-bucket-policy 07:35:16 DONE   07:40:29 CLEANUP_DONE
+07:40:32 DETONATE_START aws.defense-evasion.cloudtrail-stop        07:40:46 DONE   07:46:00 CLEANUP_DONE
+# After: stratus status: 0 techniques WARM or DETONATED; no stratus buckets, trails, snapshots, volumes, IAM users or roles left;
+# sentinelops-trail IsLogging=true.
+
+# CloudTrail lookup-events from 07:00Z (UTC) and the rule each event belongs to:
+07:04:41 AttachUserPolicy        malicious-iam-user (AdministratorAccess)      iam-admin-policy-attached       ATTACK
+07:10:01 CreateRole              stratus backdoor role (prerequisite)          iam-backdoor-role-trust         prerequisite
+07:10:01 AttachRolePolicy        AdministratorAccess on that role (prereq.)    iam-admin-policy-attached       prerequisite
+07:10:03 UpdateAssumeRolePolicy  stratus backdoor role                         iam-backdoor-role-trust         ATTACK
+07:15:06 UpdateAssumeRolePolicy  same role, trust reverted by cleanup          iam-backdoor-role-trust         cleanup
+07:16:24 ModifySnapshotAttribute snapshot shared with 012345678912             ebs-snapshot-shared-externally  ATTACK
+07:33:24 ModifySnapshotAttribute snapshot unshared (cleanup)                   (no match, as designed)
+07:35:16 PutBucketPolicy         stratus-red-team-bdbp-* backdoor policy       s3-bucket-policy-changed        ATTACK
+07:40:43 PutBucketPolicy         stratus ct-stop trail bucket (prerequisite)   s3-bucket-policy-changed        prerequisite
+07:40:46 StopLogging             stratus-red-team-ct-stop-*-trail              cloudtrail-logging-stopped      ATTACK
+
+# CloudWatch AWS/Events MatchedEvents Sum, 07:00Z-07:50Z (FailedInvocations: no datapoints = 0 for all):
+iam-admin-policy-attached       2   (1 attack + 1 prerequisite)
+iam-backdoor-role-trust         3   (1 attack + 1 prerequisite + 1 cleanup)
+ebs-snapshot-shared-externally  1   (1 attack)
+s3-bucket-policy-changed        2   (1 attack + 1 prerequisite)
+cloudtrail-logging-stopped      1   (1 attack)
+
+# Coverage: 5 of 5 Stratus techniques detected. With the scripted Block Public Access event (runbook 3b,
+# playbook-remediation-2026-12-10.txt): 6 of 6 measurable D10 items. The other 4 D10 items were not measurable in this run
+# (runbook step 4): ec2-password-data-requested (trail logs no read events), 2 GuardDuty findings (GuardDuty not deployed),
+# and the documented gap ec2-enumerate-from-instance.
+# The 4 non-attack matches are real changes by sandbox-admin (Stratus prerequisites and cleanup), not false positives:
+# the rules describe them correctly; in SentinelOps such changes would come from terraform-ci, which the rules exclude.

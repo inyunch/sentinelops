@@ -73,9 +73,12 @@ Account: The owner's personal sandbox, us-east-1, applied by the IAM user `sandb
 | Dry run (step 3a) | first attempt **failed**: HeadObject 403 (role lacked `s3:ListBucket`, so S3 hid the missing key), 3 retries, event to the DLQ. Fixed test first (PR #12). Rerun: evidence `action=planned`, `dry_run=true`, bucket unchanged | playbook-dry-run-2026-12-10.txt |
 | Remediation (steps 3b/3c), n=5 | 5 of 5 remediated, all four settings back to true. **Time to detect** (CloudTrail EventTime → Lambda START): median 6.8 s, max 9.5 s. **Time to remediate** (delete EventTime → playbook's PutBucketPublicAccessBlock EventTime): median 7 s, max 12 s. n=5, so no p90. MatchedEvents 5, FailedInvocations 0, RejectedEvents 0 | playbook-remediation-2026-12-10.txt |
 | Alert email latency (step 3c), n=5 | CloudTrail eventTime → final Received header at the mailbox: 13, 37, 24, 16, 27 s; **median 24 s, max 37 s**, all under 60 s. End to end: CloudTrail → EventBridge → SNS → SES → Microsoft 365. Received times read from the mailbox headers by an AI assistant session | alert-latency-2026-12-10.txt |
+| Attack set (step 4), Stratus Red Team | **5 of 5 techniques detected** (iam-create-admin-user, iam-backdoor-role, ec2-share-ebs-snapshot, s3-backdoor-bucket-policy, cloudtrail-stop); with the 3b Block Public Access event, **6 of 6 measurable D10 items**. 4 more matches came from Stratus prerequisites and cleanup (real manual changes, not false positives). FailedInvocations 0. A first attempt stopped when the session credentials expired; the leftover shared snapshot was cleaned up and the two techniques rerun | stratus-attack-set-2026-12-11.txt |
 | Tamper alerts (step 3d) | `lambda-playbook-modified` matched 3 (Put/DeleteFunctionConcurrency + the manual apply's UpdateFunctionConfiguration); `eventbridge-detection-rule-tampered` matched 1 (DisableRule; EnableRule does not match, as designed); `terraform plan` after: no changes | tamper-alerts-2026-12-10.txt |
 
 Time to detect is event → playbook start; alert latency is event → email in the mailbox. n=5, one night, one region, one mail provider: no p90.
 
+Not measurable in this run (runbook step 4): ec2-password-data-requested (needs a trail that logs read events), the 2 GuardDuty findings (GuardDuty not deployed), and the documented gap ec2-enumerate-from-instance. So the full 10-item target (≥ 9 of 10) is still unmeasured.
+
 ## Not measured yet
-Detection coverage of the attack set (runbook step 4, Stratus), the day's real cost (step 6), and IAM/SCP enforcement: TBD (not measured).
+The full 10-item attack set, the day's real cost (step 6), and IAM/SCP enforcement: TBD (not measured).
