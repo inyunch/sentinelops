@@ -53,7 +53,7 @@ def test_role_grants_every_action_the_playbook_needs():
 
 def test_role_grants_nothing_else_and_no_wildcard_action():
     granted = granted_actions(tf())
-    allowed = set(S3_ACTIONS.values()) | {"kms:GenerateDataKey", "kms:Decrypt", "logs:CreateLogStream",
+    allowed = set(S3_ACTIONS.values()) | {"s3:ListBucket", "kms:GenerateDataKey", "kms:Decrypt", "logs:CreateLogStream",
                                           "logs:PutLogEvents", "sqs:SendMessage"}
     assert not any("*" in a for a in granted), f"wildcard action: {granted}"
     assert granted <= allowed, f"extra actions: {sorted(granted - allowed)}"
@@ -79,7 +79,20 @@ def statement(sid: str) -> str:
     return m.group(1)
 
 
-@pytest.mark.parametrize("sid", ["Logs", "EvidenceObjects", "TargetBuckets"])
+def test_head_object_on_missing_evidence_returns_404_not_403():
+    # First sandbox deploy (2026-12-10): without s3:ListBucket, S3 answers HeadObject on a missing key with
+    # 403, not 404, so the playbook failed on every new event and the event went to the DLQ. moto does not
+    # enforce IAM, so only this policy test can catch it. ListBucket is limited to the evidence bucket; no
+    # s3:prefix condition, because HeadObject carries no prefix and such a grant would never apply.
+    if "head_object" not in PLAYBOOK.read_text():
+        pytest.skip("playbook no longer calls head_object")
+    body = statement("EvidenceList")
+    assert granted_actions(body) == {"s3:ListBucket"}
+    assert "resources = [local.evidence_arn]" in body
+    assert not re.search(r'variable\s*=\s*"s3:prefix"', body)
+
+
+@pytest.mark.parametrize("sid", ["Logs", "EvidenceObjects", "EvidenceList", "TargetBuckets"])
 def test_role_grants_only_work_from_the_playbook_function(sid):
     # Codex adversarial review (P1): any Lambda given this role could use its grants and skip the handler's
     # provenance and allowlist checks. lambda:SourceFunctionArn binds them to the playbook function.

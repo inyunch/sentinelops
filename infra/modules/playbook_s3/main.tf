@@ -198,6 +198,20 @@ data "aws_iam_policy_document" "playbook" {
     }
   }
   statement {
+    # Without ListBucket, S3 answers HeadObject on a missing key with 403 instead of 404, and the playbook
+    # fails on every new event (first sandbox deploy, 2026-12-10). No s3:prefix condition: HeadObject's
+    # request carries no prefix, so a prefix-conditioned grant would never apply. Evidence bucket only.
+    sid       = "EvidenceList"
+    actions   = ["s3:ListBucket"]
+    resources = [local.evidence_arn]
+    # Only calls made by the playbook function itself (Lambda sets this key; see ADR-0008).
+    condition {
+      test     = "ArnEquals"
+      variable = "lambda:SourceFunctionArn"
+      values   = [local.function_arn]
+    }
+  }
+  statement {
     # Any bucket can lose its Block Public Access, so the bucket ARN cannot be listed in advance (ADR-0008).
     # s3:ResourceAccount limits these three actions to buckets this account owns.
     sid       = "TargetBuckets"
