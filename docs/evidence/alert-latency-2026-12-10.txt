@@ -1,0 +1,14 @@
+# Runbook 3c: alert email latency, s3-block-public-access-removed, sandbox, 2026-12-11 UTC.
+# Source: the 5 alert emails in the alert mailbox (Microsoft 365 / Outlook), read 2026-12-11 by an AI assistant
+# cloud session for the owner. EventTime = CloudTrail eventTime in the alert body (matches CloudTrail
+# lookup-events, playbook-remediation-2026-12-10.txt). Received = the final Received header at the mailbox.
+# Measures API call -> mailbox end to end: CloudTrail delivery to EventBridge, SNS, Amazon SES and the
+# Microsoft 365 relays. On alert 1 the first Microsoft hop was 2 s before mailbox delivery.
+run  eventTime (UTC)  received (UTC)  latency_s
+1    04:28:11         04:28:24        13
+2    04:30:15         04:30:52        37
+3    04:32:18         04:32:42        24
+4    04:34:20         04:34:36        16
+5    04:36:24         04:36:51        27
+alert_latency_s: n=5 median=24 min=13 max=37 (all under 60 s)
+# n=5, one night, one region, one mailbox provider: no p90.

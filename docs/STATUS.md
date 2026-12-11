@@ -9,14 +9,13 @@ Last updated: 2026-12-11 (branch fix/playbook-headobject-403, PR #12: first sand
 
 ## Now
 - **Stack is deployed and still up** in the sandbox (us-east-1), `playbook_dry_run = false` in the local tfvars.
-- Runbook steps 1-3 done: 2b 88/88 TestEventPattern; 3a dry run (after the 403 fix); 3b/3c 5 of 5 remediated, detect median 6.8 s / max 9.5 s, remediate median 7 s / max 12 s; 3d tamper rules matched.
+- Runbook steps 1-3 done: 2b 88/88 TestEventPattern; 3a dry run (after the 403 fix); 3b/3c 5 of 5 remediated, detect median 6.8 s / max 9.5 s, remediate median 7 s / max 12 s; alert email median 24 s / max 37 s; 3d tamper rules matched.
 - Deploy found a real bug: playbook role lacked s3:ListBucket (HeadObject 403). Fixed test first in PR #12 (applied to the sandbox from the branch).
 
 ## Next (ordered)
 1. Merge PR #12 once CI is green.
-2. Alert email latency: The owner reads the arrival times of the 5 s3-block-public-access-removed emails (04:28-04:36Z).
-3. Runbook step 4 (Stratus attack set): needs the owner's approval and the stratus CLI.
-4. Step 6 teardown the same day (the owner runs destroy), then Cost Explorer next day and after 2 days.
+2. Runbook step 4 (Stratus attack set): needs the owner's approval and the stratus CLI.
+3. Step 6 teardown the same day (the owner runs destroy), then Cost Explorer next day and after 2 days.
 
 ## Blockers / decisions needed from the owner
 - Step 4 (Stratus) and step 6 (destroy) need her approval; destroy is hers to run.
