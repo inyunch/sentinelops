@@ -22,7 +22,7 @@ Last updated: 2026-12-11 (branch fix/playbook-headobject-403, PR #12: first sand
 - Still open from earlier: gitleaks version pin in CI (`.github/workflows/`), stale branch `ci-workflow`, attack set D10.
 
 ## Verified facts (with evidence)
-- `make verify-fast` on PR #12: 202 passed, 88 skipped, checkov 158/0/25, no leaks
+- `make verify` (verify-fast + conftest: 11 unit tests, 7 rules on a 73-resource plan): exit 0 (docs/evidence/verify-2026-12-11.txt)
 - Sandbox apply: 73 added; trail logging; 18 rules enabled; SNS subscription confirmed by the owner
 - docs/evidence/test-event-pattern-2026-12-10.txt, playbook-dry-run-2026-12-10.txt, playbook-remediation-2026-12-10.txt, tamper-alerts-2026-12-10.txt
 - `make fp-budget`: 1,939,207 flaws.cloud events, 171 matches with 18 rules (docs/evidence/flaws-fp-budget.json)

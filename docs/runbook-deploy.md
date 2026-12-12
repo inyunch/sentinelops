@@ -45,7 +45,7 @@ Read the plan before applying. These need a human look:
 - **Resource policies:** the SNS topic policy, the evidence bucket policy (deny non-TLS).
 - **Rule state:** `sentinelops-ec2-password-data-requested` has state `ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS`.
 
-Optional policy gate: `cd ../../.. && make verify`, which runs conftest on the plan when `policy/` has rules.
+Policy gate: `cd ../../.. && make verify` runs the conftest policies in `policy/` on this plan: required tags, private CMK-encrypted buckets, no wildcard IAM actions outside ADR-0007, a budget, no 0.0.0.0/0 ingress.
 
 ## 2. Apply (the owner)
 ```bash
@@ -177,7 +177,7 @@ The $30 budget alert (50/80/100%) is the backstop while the stack is up.
 stratus cleanup --all && stratus status            # everything COLD
 cd infra/envs/sandbox
 terraform apply -var evidence_force_destroy=true    # 1 to change: lets destroy empty the versioned evidence bucket
-terraform destroy                                   # expect: 63 to destroy
+terraform destroy                                   # expect: everything the apply created (73 on 2026-12-11)
 ```
 **Verify:** run these. Each must be empty, except that the KMS keys show `PendingDeletion`.
 ```bash

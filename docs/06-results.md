@@ -15,6 +15,7 @@ Evidence: `docs/evidence/verify-fast-2026-12-07.txt` (command `make verify-fast`
 | AC12 labeled attack replay | 19 of 19 labeled checks on 18 real Splunk records, 10 rules; read-only rule state checked | test_replay.py |
 | AC13 false-positive budget | 171 matches in 1,939,207 events (18 rules), all labeled; 1 false positive tuned | flaws-fp-budget.json, below |
 | Totals | 197 passed, 88 skipped, ruff clean, checkov 111/0/16, tflint clean, gitleaks: no leaks | verify-fast-2026-12-07.txt |
+| `make verify` (plan policies) | exit 0: verify-fast plus 11 conftest unit tests and 7 policy rules on a fresh 73-resource plan. The first run failed on the trail key's `kms:GenerateDataKey*`, which no ADR covered; ADR-0007 amended | verify-2026-12-11.txt |
 | Issue #4 tamper detection | `lambda-playbook-modified` now also matches PutFunctionConcurrency, DeleteFunction*, RemovePermission and the partial-ARN function name; new `eventbridge-detection-rule-tampered` (any `sentinelops-*` rule) and `kms-key-disabled-or-policy-changed`; the offline matcher supports `$or`. All fixtures and `$or` tests failed first | test_detections.py |
 
 Found during the POC: the matcher did not match an object pattern against an array of objects (EBS snapshot share). Fixed in code; the positive fixture caught it.

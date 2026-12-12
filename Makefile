@@ -41,6 +41,7 @@ verify-fast: lint test
 	else echo "gitleaks: not installed, skipped"; fi
 
 verify: verify-fast
+	conftest verify -p policy/
 	@if [ -f $(PLAN_DIR)/tfplan ]; then \
 	  terraform -chdir=$(PLAN_DIR) show -json tfplan > tfplan.json && conftest test tfplan.json -p policy/; \
 	else echo "policy: no tfplan yet, skipped"; fi

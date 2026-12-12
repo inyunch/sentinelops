@@ -63,4 +63,21 @@ Detection coverage of the attack set, time to detect, time to remediate or conta
 3. Issue [#4](https://github.com/inyunch/sentinelops/issues/4) (switch-off detections) and the remaining sandbox-only items in [#3](https://github.com/inyunch/sentinelops/issues/3).
 4. Key and EC2 containment playbooks; Well-Architected review once deployed.
 
+## Sandbox deploy (2026-12-10/11)
+One deploy to the owner's sandbox, measured, then destroyed the same day ([`06-results.md`](06-results.md), "First sandbox deploy"). The owner ran every apply, destroy and Stratus detonate; the agent ran plan, the read-only checks and the measurements.
+
+**What worked**
+- The rules did what the offline tests said: 88 of 88 fixtures agreed with the real `TestEventPattern` API, and 5 of 5 Stratus techniques were detected.
+- The playbook, once fixed: 5 of 5 remediated, detect median 6.8 s, remediate median 7 s, alert email median 24 s (n=5).
+- The runbook's order (plan review, dry run, then remediation) turned the one real bug into a stopped dry run, not a broken bucket.
+
+**What did not work**
+- **IAM is invisible to moto.** The playbook role lacked `s3:ListBucket`, so HeadObject on a new evidence key returned 403, not 404, and every first event failed into the DLQ. All offline tests passed. Fixed test first (PR #12); lesson: any behavior that depends on IAM needs a policy test or a real-account check.
+- **Short sessions.** The `aws login` session expired in the middle of the Stratus loop: one cleanup failed and left a shared snapshot until a manual cleanup, and two techniques never ran. The script now refreshes credentials before every detonate and cleanup (runbook step 4).
+- **Windows Git Bash path conversion.** It rewrote a secret key containing `/` (every Python call failed its signature) and `/aws/lambda/...` arguments. Runbook prerequisite added ([harness log](harness-log.md)).
+- **Manual deploys are noisy by design.** Applying as `sandbox-admin` fired the tamper rules, and Stratus prerequisites added 4 matches beyond the 5 attacks. Expected under the no-click-ops rule, but it is noise a real team would want routed through `terraform-ci`.
+- **CI stopped mid-PR.** GitHub Actions stopped starting jobs (account billing or spending limit), so PR #12 relied on local `make verify-fast`.
+
+**Still not measured:** the full 10-item attack set (needs a read-event trail and GuardDuty) and the real cost (Cost Explorer, after teardown).
+
 Resume bullets drafted from these numbers: [`resume-bullets.md`](resume-bullets.md).

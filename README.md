@@ -113,6 +113,6 @@ Full results and labels: [`docs/06-results.md`](docs/06-results.md). Retrospecti
 ## Next steps (Phase 2, not built yet)
 1. Finish the sandbox run ([`docs/runbook-deploy.md`](docs/runbook-deploy.md)): tear down the same day, and the real cost from Cost Explorer.
 2. Run the full 10-item attack set (needs a read-event trail and GuardDuty) and report coverage (target ≥ 9 of 10).
-3. Not built yet: the 4-account organization with SCPs and an RCP; GuardDuty, Security Hub CSPM and Config; the key and EC2 containment playbooks; Bedrock triage notes; conftest policies on the plan (`policy/` is empty).
+3. Not built yet: the 4-account organization with SCPs and an RCP; GuardDuty, Security Hub CSPM and Config; the key and EC2 containment playbooks; Bedrock triage notes; running the conftest plan policies in CI (today `make verify` runs them locally, because CI has no AWS credentials to plan).
 
 Current state and open decisions: [`docs/STATUS.md`](docs/STATUS.md).

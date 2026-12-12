@@ -25,7 +25,7 @@ All numbers below are **targets or projections**, not measurements. Measured val
 
 Each finding also gets a short triage note from Amazon Bedrock (with Guardrails), posted to Slack or SNS: what happened, what was already contained, and the suggested next step. The model only advises. It never calls AWS.
 
-Detections live in Git as rules with test fixtures. CI rejects a rule that has no positive and negative test, and rejects infrastructure code that fails policy checks (checkov today; conftest policies on the plan are phase 2).
+Detections live in Git as rules with test fixtures. CI rejects a rule that has no positive and negative test, and rejects infrastructure code that fails policy checks (checkov in CI; conftest policies on the plan run locally in `make verify` since 2026-12-11, and in CI in phase 2).
 
 **Quote (hypothetical customer).** "We had GuardDuty on for a year and nobody read it. Now a public bucket is closed before anyone on the team has seen the alert, and the key and instance cases arrive already contained, with a note telling us what to check."
 
@@ -135,9 +135,9 @@ Decision 8 was chosen by the owner. The others were the AI assistant's calls, ma
 ---
 
 ## Next steps (Phase 2, not built yet)
-As of 2026-12-07, none of these exist in the repo:
+As of 2026-12-11, none of these exist in the repo:
 - The 4-account organization (management, Security Tooling, Log Archive), SCPs and the RCP.
-- A CloudTrail trail ([#5](https://github.com/inyunch/sentinelops/issues/5)), GuardDuty, Security Hub CSPM and Config.
+- GuardDuty, Security Hub CSPM and Config. (The CloudTrail trail, [#5](https://github.com/inyunch/sentinelops/issues/5), is built and was deployed once.)
 - The key and EC2 containment playbooks, and rollback runbooks for every playbook.
 - Bedrock triage notes with Guardrails, and Slack delivery.
-- `make simulate`, conftest policies in `policy/`, and the suspend/stop runbook for GuardDuty and Config.
+- `make simulate`, conftest policies in CI, and the suspend/stop runbook for GuardDuty and Config.

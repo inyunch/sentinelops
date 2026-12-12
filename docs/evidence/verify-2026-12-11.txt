@@ -1,0 +1,20 @@
+# make verify, 2026-12-11 (Windows Git Bash). tfplan: fresh plan of infra/envs/sandbox against the empty account after teardown (Plan: 73 to add).
+All checks passed!
+........................................................................ [ 24%]
+........................ssssssssssssssssssssssssssssssssssssssssssssssss [ 49%]
+ssssssssssssssssssssssssssssssssssssssss................................ [ 74%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+202 passed, 88 skipped in 17.31s
+terraform scan results:
+
+Passed checks: 158, Failed checks: 0, Skipped checks: 25
+
+3:51PM INF 42 commits scanned.
+3:51PM INF scanned ~523824 bytes (523.82 KB) in 925ms
+3:51PM INF no leaks found
+conftest verify -p policy/
+
+11 tests, 11 passed, 0 warnings, 0 failures, 0 exceptions, 0 skipped
+
+7 tests, 7 passed, 0 warnings, 0 failures, 0 exceptions
