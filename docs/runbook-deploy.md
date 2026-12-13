@@ -140,7 +140,7 @@ These need the trail from #5 (write events) plus the rules deployed above. Run t
 ```bash
 for t in aws.persistence.iam-create-admin-user aws.persistence.iam-backdoor-role \
          aws.exfiltration.ec2-share-ebs-snapshot aws.exfiltration.s3-backdoor-bucket-policy \
-         aws.defense-evasion.cloudtrail-stop; do
+         aws.defense-evasion.cloudtrail-stop aws.credential-access.ec2-get-password-data; do
   stratus detonate "$t" && sleep 300 && stratus cleanup "$t"
 done
 stratus status   # everything COLD
@@ -148,13 +148,14 @@ stratus status   # everything COLD
 **Credentials:** `aws login` sessions are short. Export fresh credentials before every `detonate` and `cleanup` (first run, 2026-12-11: the session expired mid-loop, a cleanup failed and left a shared snapshot until a manual `stratus cleanup`). After the loop, `stratus status` must show nothing WARM or DETONATED.
 Then, for each rule, check `MatchedEvents` (the same command as 3c, with `RuleName=sentinelops-<rule-id>`), and the alert emails.
 
+**Also run** `aws.credential-access.ec2-get-password-data` (D10 #8): the trail logs read management events and the rule has the read-only state, so it is measurable (added to the loop above; left out of the first run by mistake).
+
 **Not measurable in this run** (record them as such):
-- `ec2-password-data-requested`: read-only events reach EventBridge only if a trail logs read events, and none is deployed yet.
 - `ec2-instance-credentials-exfiltrated` and `guardduty-iam-credential-finding`: GuardDuty is not in this Terraform.
 - `iam-key-quarantine-attached`: only AWS attaches that policy; never leak a real key to trigger it.
 
-Coverage for this run = rules that matched / items run. This run can measure 6 of the 10 D10 items: the 5 Stratus techniques above plus the scripted Block Public Access event (step 3). Of the other 4:
-- 3 need a trail with read events, GuardDuty, or an AWS-attached policy (listed above).
+Coverage for this run = rules that matched / items run. This run can measure 7 of the 10 D10 items: the 5 Stratus techniques above, ec2-get-password-data, and the scripted Block Public Access event (step 3). Of the other 3:
+- 2 need GuardDuty or an AWS-attached policy (listed above).
 - 1 is the documented gap (`ec2-enumerate-from-instance`).
 
 The full 10-item run is phase 2.

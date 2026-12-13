@@ -31,8 +31,8 @@ s3-bucket-policy-changed        2   (1 attack + 1 prerequisite)
 cloudtrail-logging-stopped      1   (1 attack)
 
 # Coverage: 5 of 5 Stratus techniques detected. With the scripted Block Public Access event (runbook 3b,
-# playbook-remediation-2026-12-10.txt): 6 of 6 measurable D10 items. The other 4 D10 items were not measurable in this run
-# (runbook step 4): ec2-password-data-requested (trail logs no read events), 2 GuardDuty findings (GuardDuty not deployed),
-# and the documented gap ec2-enumerate-from-instance.
+# playbook-remediation-2026-12-10.txt): 6 of 6 D10 items run were detected. Of the other 4 D10 items (corrected 2026-12-11):
+# #8 ec2-get-password-data was measurable (the trail logs read management events) but not run; #2 steal-instance-credentials
+# needs GuardDuty (not deployed); #3 the quarantine-policy attach is made only by AWS; #9 is the documented gap.
 # The 4 non-attack matches are real changes by sandbox-admin (Stratus prerequisites and cleanup), not false positives:
 # the rules describe them correctly; in SentinelOps such changes would come from terraform-ci, which the rules exclude.

@@ -78,6 +78,6 @@ One deploy to the owner's sandbox, measured, then destroyed the same day ([`06-r
 - **Manual deploys are noisy by design.** Applying as `sandbox-admin` fired the tamper rules, and Stratus prerequisites added 4 matches beyond the 5 attacks. Expected under the no-click-ops rule, but it is noise a real team would want routed through `terraform-ci`.
 - **CI stopped mid-PR.** GitHub Actions stopped starting jobs (account billing or spending limit), so PR #12 relied on local `make verify-fast`.
 
-**Still not measured:** the full 10-item attack set (needs a read-event trail and GuardDuty) and the real cost (Cost Explorer, after teardown).
+**Still not measured:** the full 10-item attack set (ec2-get-password-data could have run on this trail but was left out; the steal-credentials item needs GuardDuty) and the real cost (Cost Explorer, after teardown).
 
 Resume bullets drafted from these numbers: [`resume-bullets.md`](resume-bullets.md).
