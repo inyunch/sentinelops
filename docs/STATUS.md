@@ -4,7 +4,7 @@ Last updated: 2026-12-11 (branch fix/playbook-headobject-403, PR #12: first sand
 
 ## Phase
 - [x] 01-prfaq (direction approved by the owner; decision table is the source of truth)
-- [~] 02-requirements  [~] 03-cost-model  [~] 04-architecture+ADR (WA review TBD)  [~] 05-threat-model
+- [~] 02-requirements  [~] 03-cost-model  [x] 04-architecture+ADR (WA review: docs/wa-review.md, issues #13 #14)  [~] 05-threat-model
 - [~] build (deployed once to the sandbox, destroyed the same day)  [~] 06-results (sandbox steps 1-3 measured)  [x] 07-retro (POC scope)
 
 ## Now
@@ -19,6 +19,7 @@ Last updated: 2026-12-11 (branch fix/playbook-headobject-403, PR #12: first sand
 ## Blockers / decisions needed from the owner
 - GitHub Actions did not start on PR #12: account billing / spending limit (GitHub Settings -> Billing & plans).
 - The DLQ holds 1 message from the failed 03:48Z dry run (evidence of the 403); it is deleted with the stack.
+- WA review high-risk: #13 silent playbook failures (alarms), #14 single-Region blind spot (needs a decision: SCP, multi-Region trail or GuardDuty).
 - Still open from earlier: gitleaks version pin in CI (`.github/workflows/`), stale branch `ci-workflow`, attack set D10.
 
 ## Verified facts (with evidence)

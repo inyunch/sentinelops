@@ -56,7 +56,7 @@ resource "aws_kms_alias" "playbook" {
 # ---------- Evidence bucket: private, versioned, CMK, TLS only ----------
 
 resource "aws_s3_bucket" "evidence" {
-  #checkov:skip=CKV_AWS_18:Server access logs go to Log Archive in phase 2 (D1); CloudTrail data events cover this bucket meanwhile
+  #checkov:skip=CKV_AWS_18:Server access logs go to Log Archive in phase 2 (D1). Until then object reads and writes are not logged (the trail has no data events; docs/wa-review.md SEC-2)
   #checkov:skip=CKV_AWS_144:Single Region by decision (D4, ADR-0004); no cross-Region replication
   #checkov:skip=CKV2_AWS_62:No consumer for object notifications; the playbook's own logs record every write
   bucket        = "${var.name}-evidence-${var.account_id}"
