@@ -1,0 +1,22 @@
+$ make verify   (local, 2026-12-14, commit 087c702; GitHub Actions cannot run: account billing)
+exit=0
+
+All checks passed!
+........................................................................ [ 24%]
+........................ssssssssssssssssssssssssssssssssssssssssssssssss [ 49%]
+ssssssssssssssssssssssssssssssssssssssss................................ [ 74%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+202 passed, 88 skipped in 19.69s
+terraform scan results:
+
+Passed checks: 158, Failed checks: 0, Skipped checks: 25
+
+4:56PM INF 46 commits scanned.
+4:56PM INF scanned ~555057 bytes (555.06 KB) in 1.05s
+4:56PM INF no leaks found
+conftest verify -p policy/
+
+11 tests, 11 passed, 0 warnings, 0 failures, 0 exceptions, 0 skipped
+
+7 tests, 7 passed, 0 warnings, 0 failures, 0 exceptions
