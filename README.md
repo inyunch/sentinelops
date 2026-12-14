@@ -41,7 +41,7 @@ flowchart LR
 ```
 - **Rules as code:** each rule is a Sigma-style `rule.yml` (MITRE, NIST CSF 2.0, response level) plus the exact EventBridge pattern that gets deployed ([ADR-0001](docs/adr/0001-detection-rule-format.md)).
 - **Response levels:** auto-fix only for S3 Block Public Access (built); everything else alerts. Containing keys and instances, then waiting for approval, is designed but not built ([ADR-0006](docs/adr/0006-response-automation-levels.md)).
-- **Tamper alerts:** turning the playbook off (throttle, delete, unhook), disabling or retargeting any `sentinelops-*` rule, or disabling a KMS key outside `terraform-ci` raises an alert ([#4](https://github.com/inyunch/sentinelops/issues/4)).
+- **Tamper alerts:** turning the playbook off (throttle, delete, unhook), disabling or retargeting any `sentinelops-*` rule, or disabling a KMS key outside `terraform-ci` raises an alert (#4 (old tracker)).
 - **Playbook Lambda:** least-privilege role bound to the function, dedicated CMK, starts in dry-run ([ADR-0008](docs/adr/0008-s3-playbook-lambda.md)).
 - **Scope:** built so far: one sandbox account. Designed: 4 accounts in plain Terraform ([ADR-0003](docs/adr/0003-accounts-and-terraform.md)), one Region ([ADR-0004](docs/adr/0004-single-region.md)), detection services chosen for cost ([ADR-0005](docs/adr/0005-detection-services-scope.md)).
 - Full design and options compared: [`docs/04-architecture.md`](docs/04-architecture.md); threat model: [`docs/05-threat-model.md`](docs/05-threat-model.md).
@@ -108,7 +108,7 @@ Measured offline from 2026-12-05 to 2026-12-07, and in one sandbox deploy on 202
 | Attack set (Stratus Red Team) | 5 of 5 techniques detected; 6 of 6 items run, with the S3 event | real attack API calls in a sandbox account | [output](docs/evidence/stratus-attack-set-2026-12-11.txt) |
 | Real cost of the deploy | $0.075 gross, $0.00 net after credits | AWS Cost Explorer, estimated, 2026-12-14 | [output](docs/evidence/cost-explorer-2026-12-14.txt) |
 | Tamper alerts in AWS | playbook throttle and rule disable both matched | sandbox deploy | [output](docs/evidence/tamper-alerts-2026-12-10.txt) |
-| Bug found by the deploy | playbook role lacked `s3:ListBucket`, so every first event failed with 403 (moto does not enforce IAM); fixed test first | sandbox deploy | [PR #12](https://github.com/inyunch/sentinelops/pull/12) |
+| Bug found by the deploy | playbook role lacked `s3:ListBucket`, so every first event failed with 403 (moto does not enforce IAM); fixed test first | sandbox deploy | PR #12 (old tracker) |
 | Bugs caught before deploy | e.g. a read-only rule that could never fire, alerts blocked by a KMS condition, a role usable by any Lambda | replay and Codex reviews | [`docs/06-results.md`](docs/06-results.md), [Codex round 3](docs/evidence/codex-review-2026-12-05-round3.txt) |
 
 Full results and labels: [`docs/06-results.md`](docs/06-results.md). Retrospective: [`docs/07-retro.md`](docs/07-retro.md).
