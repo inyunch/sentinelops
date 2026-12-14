@@ -1,6 +1,6 @@
 # STATUS — SentinelOps
 <!-- At most 50 lines. Overwrite Now/Next/Blockers each session; append to Log (keep last 10 lines). -->
-Last updated: 2026-12-11 (branch fix/playbook-headobject-403, PR #12: first sandbox deploy)
+Last updated: 2026-12-14 (branch fix/playbook-headobject-403, PR #12: first sandbox deploy)
 
 ## Phase
 - [x] 01-prfaq (direction approved by the owner; decision table is the source of truth)
@@ -10,11 +10,13 @@ Last updated: 2026-12-11 (branch fix/playbook-headobject-403, PR #12: first sand
 ## Now
 - **Stack destroyed** 2026-12-11 ~20:37Z (docs/evidence/teardown-2026-12-11.txt): only the state bucket and 3 PendingDeletion keys (deleted 2026-12-18) remain.
 - Runbook steps 1-3 done: 2b 88/88 TestEventPattern; 3a dry run (after the 403 fix); 3b/3c 5 of 5 remediated, detect median 6.8 s / max 9.5 s, remediate median 7 s / max 12 s; alert email median 24 s / max 37 s; step 4 Stratus 5 of 5 detected (6 of 6 D10 items run; ec2-get-password-data was measurable but not run); 3d tamper rules matched.
+- Real cost (Cost Explorer 2026-12-14, estimated): $0.075 gross, $0.00 net after credits (docs/evidence/cost-explorer-2026-12-14.txt).
 - Deploy found a real bug: playbook role lacked s3:ListBucket (HeadObject 403). Fixed test first in PR #12 (applied to the sandbox from the branch).
 
 ## Next (ordered)
 1. Merge PR #12 once CI is green.
-2. Cost Explorer for 2026-12-10..12, on 2026-12-12 and again on 2026-12-13; put the real cost in 06-results and the README.
+2. Decide #14, then fix #13 (playbook failure alarms).
+3. After 2027-01-01: re-check the closed December bill in Cost Explorer.
 
 ## Blockers / decisions needed from the owner
 - GitHub Actions did not start on PR #12: account billing / spending limit (GitHub Settings -> Billing & plans).

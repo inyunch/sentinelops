@@ -4,7 +4,7 @@
 
 > AWS security baseline with detection-as-code and automated response, built test-first.
 >
-> Status: proof of concept. Detection rules, the S3 playbook and the Terraform are built and tested offline, and were deployed once to a sandbox account (2026-12-11): the S3 playbook's detection and remediation time are measured (n=5). Attack-set coverage and cost are **not measured** yet (see Results).
+> Status: proof of concept. Detection rules, the S3 playbook and the Terraform are built and tested offline, and were deployed once to a sandbox account (2026-12-11): the S3 playbook's detection and remediation time are measured (n=5). Attack-set coverage is partly measured (6 of 6 items run were detected) and the deploy's real cost was $0.075 gross (see Cost).
 
 ## Business problem
 Misconfigurations and leaked credentials are common entry points for cloud breaches, and a small team cannot triage every alert. SentinelOps turns the high-risk ones into tested detection rules, fixes the safest case (a bucket losing its Block Public Access) automatically, and keeps evidence of every action.
@@ -91,8 +91,10 @@ And the false-positive scan (streams the archive one chunk at a time); excerpt f
 
 A $30 AWS Budgets alert (50/80/100%) is in Terraform. Per-day cost for a one-day deploy: [`docs/runbook-deploy.md`](docs/runbook-deploy.md).
 
+**Measured:** the one-day sandbox deploy (apply 2026-12-10, destroy 2026-12-11) cost **$0.075 gross** (KMS $0.073, S3 $0.002), $0.00 net after account credits, ~$0.000001/day after teardown. Source: AWS Cost Explorer, queried 2026-12-14, amounts still estimated by AWS ([evidence](docs/evidence/cost-explorer-2026-12-14.txt)).
+
 ## Results
-Measured offline from 2026-12-05 to 2026-12-07, and in one sandbox deploy on 2026-12-11. Each number links to its evidence. The full 10-item attack set and real cost are **TBD (not measured)**.
+Measured offline from 2026-12-05 to 2026-12-07, and in one sandbox deploy on 2026-12-11. Each number links to its evidence. The full 10-item attack set is **TBD (not measured)**.
 
 | Result | Number | Data | Evidence |
 |---|---|---|---|
@@ -104,6 +106,7 @@ Measured offline from 2026-12-05 to 2026-12-07, and in one sandbox deploy on 202
 | S3 playbook in AWS | 5 of 5 remediated; detect median 6.8 s (max 9.5 s), remediate median 7 s (max 12 s), n=5 | real API calls in a sandbox account | [timings](docs/evidence/playbook-remediation-2026-12-10.txt), [dry run](docs/evidence/playbook-dry-run-2026-12-10.txt) |
 | Alert email latency | CloudTrail event → mailbox: median 24 s, max 37 s, n=5 | real alert emails (SNS → Outlook) | [output](docs/evidence/alert-latency-2026-12-10.txt) |
 | Attack set (Stratus Red Team) | 5 of 5 techniques detected; 6 of 6 items run, with the S3 event | real attack API calls in a sandbox account | [output](docs/evidence/stratus-attack-set-2026-12-11.txt) |
+| Real cost of the deploy | $0.075 gross, $0.00 net after credits | AWS Cost Explorer, estimated, 2026-12-14 | [output](docs/evidence/cost-explorer-2026-12-14.txt) |
 | Tamper alerts in AWS | playbook throttle and rule disable both matched | sandbox deploy | [output](docs/evidence/tamper-alerts-2026-12-10.txt) |
 | Bug found by the deploy | playbook role lacked `s3:ListBucket`, so every first event failed with 403 (moto does not enforce IAM); fixed test first | sandbox deploy | [PR #12](https://github.com/inyunch/sentinelops/pull/12) |
 | Bugs caught before deploy | e.g. a read-only rule that could never fire, alerts blocked by a KMS condition, a role usable by any Lambda | replay and Codex reviews | [`docs/06-results.md`](docs/06-results.md), [Codex round 3](docs/evidence/codex-review-2026-12-05-round3.txt) |
@@ -111,8 +114,7 @@ Measured offline from 2026-12-05 to 2026-12-07, and in one sandbox deploy on 202
 Full results and labels: [`docs/06-results.md`](docs/06-results.md). Retrospective: [`docs/07-retro.md`](docs/07-retro.md).
 
 ## Next steps (Phase 2, not built yet)
-1. Finish the sandbox run ([`docs/runbook-deploy.md`](docs/runbook-deploy.md)): tear down the same day, and the real cost from Cost Explorer.
-2. Run the full 10-item attack set (ec2-get-password-data can run on today's trail; the rest needs GuardDuty) and report coverage (target ≥ 9 of 10).
-3. Not built yet: the 4-account organization with SCPs and an RCP; GuardDuty, Security Hub CSPM and Config; the key and EC2 containment playbooks; Bedrock triage notes; running the conftest plan policies in CI (today `make verify` runs them locally, because CI has no AWS credentials to plan).
+1. Run the full 10-item attack set (ec2-get-password-data can run on today's trail; the rest needs GuardDuty) and report coverage (target ≥ 9 of 10).
+2. Not built yet: the 4-account organization with SCPs and an RCP; GuardDuty, Security Hub CSPM and Config; the key and EC2 containment playbooks; Bedrock triage notes; running the conftest plan policies in CI (today `make verify` runs them locally, because CI has no AWS credentials to plan).
 
 Current state and open decisions: [`docs/STATUS.md`](docs/STATUS.md).

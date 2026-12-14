@@ -1,0 +1,36 @@
+Real cost of the sandbox deploy, from AWS Cost Explorer (account redacted)
+Queried 2026-12-14 by an AI coding assistant, profile sandbox, identity checked: user/sandbox-admin in the sandbox account.
+All amounts are Cost Explorer UnblendedCost in USD, flagged Estimated=true by AWS (the month is not closed).
+
+$ aws ce get-cost-and-usage --time-period Start=2026-12-01,End=2026-12-15 --granularity MONTHLY \
+    --metrics UnblendedCost --group-by Type=DIMENSION,Key=RECORD_TYPE
+Credit  -0.074701345
+Usage    0.0747013089
+Net      0.00 (usage fully offset by account credits)
+
+$ ... --filter RECORD_TYPE=Usage --group-by Type=DIMENSION,Key=SERVICE   (gross, before credits)
+AWS Key Management Service          0.072580644
+Amazon Simple Storage Service       0.002080193
+EC2 - Other                         0.0000404719
+AWS CloudTrail                      0
+AWS Lambda                          0
+Amazon Simple Notification Service  0
+Amazon Simple Queue Service         0
+AmazonCloudWatch                    0
+
+$ ... --filter RECORD_TYPE=Usage --granularity DAILY   (gross, before credits)
+2026-12-01..2026-12-09  0
+2026-12-10              0
+2026-12-11              0.0746997159
+2026-12-12              0.0000007965
+2026-12-13              0.0000007965
+2026-12-14              0   (day not complete)
+
+Notes
+- Gross cost of the deploy (2026-12-10 apply to 2026-12-11 destroy): about $0.075, 97% of it KMS.
+  Net billed: $0.00, because credits on the account covered it. Without credits it would be ~$0.08.
+- After teardown: ~$0.000001 per day (the kept Terraform state bucket). The 3 KMS keys
+  in PendingDeletion show no charge on 12-12 or 12-13.
+- Not included yet: the Cost Explorer API calls themselves ($0.01 each, 5 calls on 2026-12-14),
+  which post after this query.
+- Cost Explorer data lags up to 24 h and is estimated until the month closes; re-check after 2027-01-01.
