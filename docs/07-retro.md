@@ -29,7 +29,7 @@ Scope: the offline proof of concept on branch `poc` (PR #1): 16 detection rules,
 | flaws.cloud budget | `ebs-snapshot-shared-externally` fired on a share with the account itself | Pattern excludes the own account; negative fixture |
 | Codex adversarial, round 3 (P1) | The playbook role's grants worked from any Lambda given the role, skipping the handler's checks | Grants require `lambda:SourceFunctionArn` |
 | Codex adversarial, round 3 (P1) | `aws:SourceAccount` on the alert key's EventBridge grant is unsupported for EventBridge to encrypted SNS: every alert would fail | Unconditioned EventBridge statement; ADR-0007 amended |
-| Self-review | Other ways to switch the playbook off (concurrency 0, rule disable, key deletion) | Issue [#4](https://github.com/inyunch/sentinelops/issues/4) |
+| Self-review | Other ways to switch the playbook off (concurrency 0, rule disable, key deletion) | Issue #4 (old tracker) |
 
 Disagreed with Codex, with reasons in PR #1:
 - The quarantine-policy prefix only matches AWS-managed policies; a negative fixture proves it.
@@ -60,7 +60,7 @@ Detection coverage of the attack set, time to detect, time to remediate or conta
 ## Next steps
 1. The owner: confirm D10 (10 items, target 9), snapshot sharing alert-only, and the role-trust noise ([STATUS](STATUS.md)).
 2. One-day sandbox deploy and teardown ([runbook](runbook-deploy.md)): `terraform plan`, the owner applies, run the attack set, measure detection and remediation time, tear down, check billing.
-3. Issue [#4](https://github.com/inyunch/sentinelops/issues/4) (switch-off detections) and the remaining sandbox-only items in [#3](https://github.com/inyunch/sentinelops/issues/3).
+3. Issue #4 (old tracker) (switch-off detections) and the remaining sandbox-only items in #3 (old tracker).
 4. Key and EC2 containment playbooks; Well-Architected review once deployed.
 
 ## Sandbox deploy (2026-12-10/11)

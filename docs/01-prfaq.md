@@ -137,7 +137,7 @@ Decision 8 was chosen by the owner. The others were the AI assistant's calls, ma
 ## Next steps (Phase 2, not built yet)
 As of 2026-12-11, none of these exist in the repo:
 - The 4-account organization (management, Security Tooling, Log Archive), SCPs and the RCP.
-- GuardDuty, Security Hub CSPM and Config. (The CloudTrail trail, [#5](https://github.com/inyunch/sentinelops/issues/5), is built and was deployed once.)
+- GuardDuty, Security Hub CSPM and Config. (The CloudTrail trail, #5 (old tracker), is built and was deployed once.)
 - The key and EC2 containment playbooks, and rollback runbooks for every playbook.
 - Bedrock triage notes with Guardrails, and Slack delivery.
 - `make simulate`, conftest policies in CI, and the suspend/stop runbook for GuardDuty and Config.
