@@ -41,5 +41,5 @@
 - **SUS-1 (Low):** serverless and event-driven, nothing runs idle; the stack was destroyed the same day and logs expire (trail 7 days, demo bucket 1 day).
 
 ## Issues opened (High)
-- SEC-1: https://github.com/inyunch/sentinelops-public/issues/2
-- REL-1: https://github.com/inyunch/sentinelops-public/issues/1
+- SEC-1: https://github.com/inyunch/sentinelops/issues/2
+- REL-1: https://github.com/inyunch/sentinelops/issues/1

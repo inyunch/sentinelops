@@ -1,6 +1,6 @@
 # STATUS — SentinelOps
 <!-- At most 50 lines. Overwrite Now/Next/Blockers each session; append to Log (keep last 10 lines). -->
-Last updated: 2026-12-14 (main, public repo inyunch/sentinelops-public)
+Last updated: 2026-12-14 (main, public repo inyunch/sentinelops)
 
 ## Phase
 - [x] 01-prfaq (direction approved by the owner; decision table is the source of truth)
@@ -37,4 +37,4 @@ Last updated: 2026-12-14 (main, public repo inyunch/sentinelops-public)
 - 2026-12-06 | poc | CI pushed and green; PR #1 merged into main | 559dbc6
 - 2026-12-07 | detect-playbook-tamper | issue #4 rules, $or matcher, claim audit, runbook 2b/3d, issue #5 | PR #6
 - 2026-12-11 | fix/playbook-headobject-403 | first sandbox deploy (73 added); 2b 88/88; playbook 403 fixed; 3a-3d measured | PR #12
-- 2026-12-14 | main | real cost from Cost Explorer; history rewritten (account id, names, emails removed) and published as inyunch/sentinelops-public; CI green; WA issues reopened as #1 #2 | this commit
+- 2026-12-14 | main | real cost from Cost Explorer; history rewritten (account id, names, emails removed) and published as inyunch/sentinelops; CI green; WA issues reopened as #1 #2 | this commit

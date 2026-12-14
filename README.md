@@ -1,6 +1,6 @@
 # SentinelOps
 
-[![ci](https://github.com/inyunch/sentinelops-public/actions/workflows/ci.yml/badge.svg)](https://github.com/inyunch/sentinelops-public/actions/workflows/ci.yml)
+[![ci](https://github.com/inyunch/sentinelops/actions/workflows/ci.yml/badge.svg)](https://github.com/inyunch/sentinelops/actions/workflows/ci.yml)
 
 > AWS security baseline with detection-as-code and automated response, built test-first.
 >
